@@ -6,6 +6,7 @@
 #include <netinet/in.h>
 #include <signal.h>
 #include <stdbool.h>
+#include <stdarg.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -39,6 +40,7 @@
 #define FLOW_GC_INTERVAL_TICKS 1ULL
 #define FLOW_SAMPLE_BYTES 20
 #define FLOW_EVENT_PACKET_THRESHOLD 20
+#define FLOW_PRINT_BUFFER_SIZE 4096
 #define VHOST_SOCKET_PATH0 "/tmp/vhost-user1"
 #define VHOST_SOCKET_PATH1 "/tmp/vhost-user2"
 
@@ -55,6 +57,14 @@ struct flow_key {
     uint8_t reserved[2];
 };
 
+struct quic_conn_id_pair {
+    uint8_t src_id[20];
+    uint8_t dst_id[20];
+    uint8_t src_len;
+    uint8_t dst_len;
+    uint32_t packet_count;
+};
+
 struct flow_features {
     struct flow_key key;
     uint32_t pkt_count;
@@ -68,6 +78,13 @@ struct flow_features {
     uint8_t first_20_len;
     uint8_t first_20_reported;
     uint8_t inference_state;
+    uint8_t is_quic;
+    uint8_t quic_src_id[20];
+    uint8_t quic_dst_id[20];
+    uint8_t quic_src_len;
+    uint8_t quic_dst_len;
+    struct quic_conn_id_pair quic_pairs[8];
+    uint8_t quic_pair_count;
     bool active;
 } __rte_cache_aligned;
 
@@ -194,6 +211,19 @@ print_flow_label(const struct flow_key *key, char *buf, size_t len)
              dst_ip, rte_be_to_cpu_16(key->dst_port), proto_name(key->proto));
 }
 
+/* Reset the QUIC-specific tracking state so stale connection IDs are not carried across flow records. */
+static void
+reset_quic_tracking(struct flow_features *flow)
+{
+    memset(flow->quic_src_id, 0, sizeof(flow->quic_src_id));
+    memset(flow->quic_dst_id, 0, sizeof(flow->quic_dst_id));
+    memset(flow->quic_pairs, 0, sizeof(flow->quic_pairs));
+    flow->is_quic = 0;
+    flow->quic_src_len = 0;
+    flow->quic_dst_len = 0;
+    flow->quic_pair_count = 0;
+}
+
 /* Initialize a new flow entry with the current packet tuple and timestamp. */
 static void
 init_flow_entry(struct flow_features *flow, const struct flow_key *key, uint64_t now_tsc)
@@ -204,6 +234,7 @@ init_flow_entry(struct flow_features *flow, const struct flow_key *key, uint64_t
     flow->last_seen_tsc = now_tsc;
     flow->inference_state = 0;
     flow->active = true;
+    reset_quic_tracking(flow);
 }
 
 /* Convert an IPv4 packet into the canonical 5-tuple used for flow tracking. */
@@ -252,45 +283,195 @@ build_ipv6_key(struct flow_key *key,
     }
 }
 
+/* Track the QUIC source/destination ID pair and count packets per pair. */
+static void
+append_quic_pair(struct flow_features *flow,
+                 const uint8_t *src_id,
+                 uint8_t src_len,
+                 const uint8_t *dst_id,
+                 uint8_t dst_len)
+{
+    uint8_t i;
+    struct quic_conn_id_pair *pair;
+
+    if (src_len == 0 || dst_len == 0) {
+        return;
+    }
+
+    if (src_len > sizeof(flow->quic_src_id) || dst_len > sizeof(flow->quic_dst_id)) {
+        return;
+    }
+
+    for (i = 0; i < flow->quic_pair_count && i < 8; ++i) {
+        pair = &flow->quic_pairs[i];
+        if (pair->src_len == src_len && pair->dst_len == dst_len &&
+            memcmp(pair->src_id, src_id, src_len) == 0 &&
+            memcmp(pair->dst_id, dst_id, dst_len) == 0) {
+            pair->packet_count++;
+            memcpy(flow->quic_src_id, src_id, src_len);
+            memcpy(flow->quic_dst_id, dst_id, dst_len);
+            flow->quic_src_len = src_len;
+            flow->quic_dst_len = dst_len;
+            return;
+        }
+    }
+
+    if (flow->quic_pair_count >= 8) {
+        return;
+    }
+
+    pair = &flow->quic_pairs[flow->quic_pair_count++];
+    memset(pair, 0, sizeof(*pair));
+    memcpy(pair->src_id, src_id, src_len);
+    memcpy(pair->dst_id, dst_id, dst_len);
+    pair->src_len = src_len;
+    pair->dst_len = dst_len;
+    pair->packet_count = 1;
+    memcpy(flow->quic_src_id, src_id, src_len);
+    memcpy(flow->quic_dst_id, dst_id, dst_len);
+    flow->quic_src_len = src_len;
+    flow->quic_dst_len = dst_len;
+}
+
+/* Parse QUIC long-header connection IDs when they are present in a UDP payload. */
+static void
+extract_quic_ids(struct flow_features *flow, const uint8_t *payload, uint32_t payload_len)
+{
+    uint8_t dst_len;
+    uint8_t src_len;
+    uint32_t offset;
+
+    if (payload == NULL || payload_len < 7) {
+        return;
+    }
+
+    if ((payload[0] & 0xC0) != 0xC0) {
+        return;
+    }
+
+    flow->is_quic = 1;
+    dst_len = payload[5];
+    if (dst_len > sizeof(flow->quic_dst_id)) {
+        return;
+    }
+    if (payload_len < 6u + dst_len + 1u) {
+        return;
+    }
+
+    offset = 6u + dst_len;
+    src_len = payload[offset];
+    if (src_len > sizeof(flow->quic_src_id)) {
+        return;
+    }
+    if (payload_len < offset + 1u + src_len) {
+        return;
+    }
+
+    memcpy(flow->quic_dst_id, &payload[6], dst_len);
+    memcpy(flow->quic_src_id, &payload[offset + 1], src_len);
+    flow->quic_dst_len = dst_len;
+    flow->quic_src_len = src_len;
+    append_quic_pair(flow, flow->quic_src_id, src_len, flow->quic_dst_id, dst_len);
+}
+
+/* Safely append formatted output without letting pos exceed the size of the buffer. */
+static size_t
+append_formatted(char *buf, size_t buf_size, size_t pos, const char *fmt, ...)
+{
+    va_list args;
+    int written;
+
+    if (buf == NULL || buf_size == 0 || pos >= buf_size) {
+        return pos;
+    }
+
+    va_start(args, fmt);
+    written = vsnprintf(buf + pos, buf_size - pos, fmt, args);
+    va_end(args);
+
+    if (written < 0) {
+        return pos;
+    }
+
+    if ((size_t)written >= buf_size - pos) {
+        return buf_size - 1;
+    }
+
+    return pos + (size_t)written;
+}
+
 /* Print one consistent summary for all flow events so the same details are always visible. */
 static void
 print_flow_details(const struct flow_features *flow, const char *event)
 {
     char label[128];
     size_t i;
-    char buf[512];
+    char buf[FLOW_PRINT_BUFFER_SIZE];
     size_t pos = 0;
+    uint8_t pair_count = flow->quic_pair_count;
 
+    memset(buf, 0, sizeof(buf));
     print_flow_label(&flow->key, label, sizeof(label));
 
-    pos += snprintf(buf + pos, sizeof(buf) - pos,
-                    "flow:\n"
-                    "  id: %s\n"
-                    "  event: %s\n"
-                    "  packet_count: %u\n"
-                    "  total_bytes: %u\n"
-                    "  tcp_flags: 0x%08x\n"
-                    "  first_20_bytes: ",
-                    label, event, flow->pkt_count, flow->total_bytes,
-                    flow->cumulative_tcp_flags);
+    pos = append_formatted(buf, sizeof(buf), pos,
+                           "flow:\n"
+                           "  id: %s\n"
+                           "  event: %s\n"
+                           "  packet_count: %u\n"
+                           "  total_bytes: %u\n"
+                           "  tcp_flags: 0x%08x\n"
+                           "  first_20_bytes: ",
+                           label, event, flow->pkt_count, flow->total_bytes,
+                           flow->cumulative_tcp_flags);
 
     if (flow->first_20_len == 0) {
-        pos += snprintf(buf + pos, sizeof(buf) - pos, "[]\n");
+        pos = append_formatted(buf, sizeof(buf), pos, "[]\n");
     } else {
-        pos += snprintf(buf + pos, sizeof(buf) - pos, "[ ");
+        pos = append_formatted(buf, sizeof(buf), pos, "[ ");
         for (i = 0; i < flow->first_20_len && pos < sizeof(buf) - 5; ++i) {
-            pos += snprintf(buf + pos, sizeof(buf) - pos, "%02x%s",
-                            flow->first_20_bytes[i],
-                            (i + 1 < flow->first_20_len) ? " " : "");
+            pos = append_formatted(buf, sizeof(buf), pos, "%02x%s",
+                                   flow->first_20_bytes[i],
+                                   (i + 1 < flow->first_20_len) ? " " : "");
         }
-        pos += snprintf(buf + pos, sizeof(buf) - pos, " ]\n");
+        pos = append_formatted(buf, sizeof(buf), pos, " ]\n");
     }
 
-    pos += snprintf(buf + pos, sizeof(buf) - pos,
-                    "  last_seen_tsc: %llu\n"
-                    "  last_tsc: %llu\n",
-                    (unsigned long long)flow->last_seen_tsc,
-                    (unsigned long long)flow->last_tsc);
+    if (flow->is_quic) {
+        pos = append_formatted(buf, sizeof(buf), pos, "  quic_pairs_seen:\n");
+        for (i = 0; i < pair_count && pos < sizeof(buf) - 32; ++i) {
+            const struct quic_conn_id_pair *pair = &flow->quic_pairs[i];
+
+            if (pair->src_len == 0 || pair->dst_len == 0) {
+                continue;
+            }
+
+            pos = append_formatted(buf, sizeof(buf), pos, "    - source: ");
+            for (size_t j = 0; j < pair->src_len && pos < sizeof(buf) - 5; ++j) {
+                pos = append_formatted(buf, sizeof(buf), pos, "%02x%s",
+                                       pair->src_id[j],
+                                       (j + 1 < pair->src_len) ? " " : "");
+            }
+            pos = append_formatted(buf, sizeof(buf), pos, "\n");
+
+            pos = append_formatted(buf, sizeof(buf), pos, "      destination: ");
+            for (size_t j = 0; j < pair->dst_len && pos < sizeof(buf) - 5; ++j) {
+                pos = append_formatted(buf, sizeof(buf), pos, "%02x%s",
+                                       pair->dst_id[j],
+                                       (j + 1 < pair->dst_len) ? " " : "");
+            }
+            pos = append_formatted(buf, sizeof(buf), pos, "\n");
+
+            pos = append_formatted(buf, sizeof(buf), pos,
+                                   "      packets: %u\n",
+                                   pair->packet_count);
+        }
+    }
+
+    pos = append_formatted(buf, sizeof(buf), pos,
+                           "  last_seen_tsc: %llu\n"
+                           "  last_tsc: %llu\n",
+                           (unsigned long long)flow->last_seen_tsc,
+                           (unsigned long long)flow->last_tsc);
 
     printf("%s", buf);
 }
@@ -365,6 +546,7 @@ close_flow(struct flow_features *flow, const char *reason)
         rte_hash_del_key(flow_hash, &flow->key);
     }
     flow->inference_state = 2;
+    reset_quic_tracking(flow);
     flow->active = false;
 }
 
@@ -387,6 +569,7 @@ garbage_collect_flows(uint64_t now_tsc)
             if (flow_hash != NULL) {
                 rte_hash_del_key(flow_hash, &flow->key);
             }
+            reset_quic_tracking(flow);
             flow->active = false;
         }
     }
@@ -419,20 +602,37 @@ inspect_packet(struct rte_mbuf *mbuf, uint16_t port_id)
     (void)port_id;
 
     if (ether_type == RTE_ETHER_TYPE_IPV4) {
+        if (packet_bytes < sizeof(struct rte_ether_hdr) + sizeof(struct rte_ipv4_hdr)) {
+            return;
+        }
+
         ip = (const struct rte_ipv4_hdr *)payload;
         ip_hlen = (ip->version_ihl & 0x0f) * 4;
+        if (ip_hlen < sizeof(struct rte_ipv4_hdr) || packet_bytes < sizeof(struct rte_ether_hdr) + ip_hlen) {
+            return;
+        }
+
         l4 = (const uint8_t *)ip + ip_hlen;
         proto = ip->next_proto_id;
-        payload_len = mbuf->pkt_len - sizeof(struct rte_ether_hdr) - ip_hlen;
+        payload_len = packet_bytes - sizeof(struct rte_ether_hdr) - ip_hlen;
 
         if (proto == IPPROTO_TCP) {
+            if (payload_len < sizeof(struct rte_tcp_hdr)) {
+                return;
+            }
             tcp = (const struct rte_tcp_hdr *)l4;
             raw_tcp_flags = tcp->tcp_flags;
             tcp_flags = raw_tcp_flags;
             l4_offset = ((uint32_t)tcp->data_off >> 4) * 4;
+            if (l4_offset < sizeof(struct rte_tcp_hdr) || payload_len < l4_offset) {
+                return;
+            }
             payload_len = packet_bytes - sizeof(struct rte_ether_hdr) - ip_hlen - l4_offset;
             build_ipv4_key(&key, ip, tcp, NULL, proto);
         } else if (proto == IPPROTO_UDP) {
+            if (payload_len < sizeof(struct rte_udp_hdr)) {
+                return;
+            }
             udp = (const struct rte_udp_hdr *)l4;
             l4_offset = sizeof(struct rte_udp_hdr);
             payload_len = packet_bytes - sizeof(struct rte_ether_hdr) - ip_hlen - l4_offset;
@@ -441,19 +641,32 @@ inspect_packet(struct rte_mbuf *mbuf, uint16_t port_id)
             build_ipv4_key(&key, ip, NULL, NULL, proto);
         }
     } else if (ether_type == RTE_ETHER_TYPE_IPV6) {
+        if (packet_bytes < sizeof(struct rte_ether_hdr) + sizeof(struct rte_ipv6_hdr)) {
+            return;
+        }
+
         ip6 = (const struct rte_ipv6_hdr *)payload;
         l4 = (const uint8_t *)ip6 + sizeof(struct rte_ipv6_hdr);
         proto = ip6->proto;
-        payload_len = mbuf->pkt_len - sizeof(struct rte_ether_hdr) - sizeof(struct rte_ipv6_hdr);
+        payload_len = packet_bytes - sizeof(struct rte_ether_hdr) - sizeof(struct rte_ipv6_hdr);
 
         if (proto == IPPROTO_TCP) {
+            if (payload_len < sizeof(struct rte_tcp_hdr)) {
+                return;
+            }
             tcp = (const struct rte_tcp_hdr *)l4;
             raw_tcp_flags = tcp->tcp_flags;
             tcp_flags = raw_tcp_flags;
             l4_offset = ((uint32_t)tcp->data_off >> 4) * 4;
+            if (l4_offset < sizeof(struct rte_tcp_hdr) || payload_len < l4_offset) {
+                return;
+            }
             payload_len = packet_bytes - sizeof(struct rte_ether_hdr) - sizeof(struct rte_ipv6_hdr) - l4_offset;
             build_ipv6_key(&key, ip6, tcp, NULL, proto);
         } else if (proto == IPPROTO_UDP) {
+            if (payload_len < sizeof(struct rte_udp_hdr)) {
+                return;
+            }
             udp = (const struct rte_udp_hdr *)l4;
             l4_offset = sizeof(struct rte_udp_hdr);
             payload_len = packet_bytes - sizeof(struct rte_ether_hdr) - sizeof(struct rte_ipv6_hdr) - l4_offset;
@@ -474,6 +687,10 @@ inspect_packet(struct rte_mbuf *mbuf, uint16_t port_id)
 
     if (!flow->active) {
         init_flow_entry(flow, &key, now_tsc);
+    }
+
+    if (proto == IPPROTO_UDP) {
+        extract_quic_ids(flow, l4 + (l4_offset > 0 ? l4_offset : 0), payload_len);
     }
 
     if (proto == IPPROTO_TCP && (tcp_flags & (RTE_TCP_FIN_FLAG | RTE_TCP_RST_FLAG))) {
