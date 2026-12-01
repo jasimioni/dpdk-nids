@@ -1,0 +1,138 @@
+EAL: Detected CPU lcores: 8
+EAL: Detected NUMA nodes: 1
+EAL: Detected shared linkage of DPDK
+EAL: Multi-process socket /var/run/dpdk/quic/mp_socket
+EAL: Selected IOVA mode 'VA'
+EAL: VFIO support initialized
+VIRTIO_DRIVER: vhost_user_start_server(): (/tmp/vhost-user1) waiting for client connection...
+VIRTIO_DRIVER: virtio_user_dev_init_mac(): (/tmp/vhost-user1) No valid MAC in devargs or device, use random
+VIRTIO_DRIVER: vhost_user_start_server(): (/tmp/vhost-user2) waiting for client connection...
+VIRTIO_DRIVER: virtio_user_dev_init_mac(): (/tmp/vhost-user2) No valid MAC in devargs or device, use random
+Enable promiscuous mode on port 0 failed: -95
+Enable promiscuous mode on port 1 failed: -95
+[quic-debug] debug enabled by QUIC_INSPECTOR_DEBUG
+[quic-debug] gateway filter = 192.168.250.10:443
+[quic] listening for TLS secrets on /var/lib/quic-keys/dpdk.sock
+[quic-debug] AF_UNIX datagram socket created and chmod 0666: /var/lib/quic-keys/dpdk.sock
+flow_feature_extractor running. Tracking flows and reporting events at 20 packets, 2s idle expiry, and FIN closure.
+[quic-debug] gateway UDP packet captured len=1200 src=c0a8fa01 dst=c0a8fa0a src_port=35364 dst_port=443 first=0xce
+[quic-debug] received key datagram label=SERVER_TRAFFIC_SECRET_0 client_random=655238e2 secret_len=32
+[quic] key SERVER_TRAFFIC_SECRET_0 client_random=655238e2 dcid=
+[quic-debug] gateway UDP packet captured len=1200 src=c0a8fa0a dst=c0a8fa01 src_port=443 dst_port=35364 first=0xce
+[quic-debug] gateway UDP packet captured len=518 src=c0a8fa0a dst=c0a8fa01 src_port=443 dst_port=35364 first=0xe6
+[quic-debug] gateway UDP packet captured len=1200 src=c0a8fa01 dst=c0a8fa0a src_port=35364 dst_port=443 first=0xc9
+[quic-debug] gateway UDP packet captured len=62 src=c0a8fa01 dst=c0a8fa0a src_port=35364 dst_port=443 first=0x4a
+[quic-debug] gateway UDP packet captured len=44 src=c0a8fa01 dst=c0a8fa0a src_port=35364 dst_port=443 first=0x48
+[quic-debug] gateway UDP packet captured len=44 src=c0a8fa01 dst=c0a8fa0a src_port=35364 dst_port=443 first=0x41
+[quic-debug] gateway UDP packet captured len=113 src=c0a8fa01 dst=c0a8fa0a src_port=35364 dst_port=443 first=0x53
+[quic-debug] received key datagram label=CLIENT_TRAFFIC_SECRET_0 client_random=655238e2 secret_len=32
+[quic-debug] fallback server SCID from client Short Header
+[quic-debug] fallback_server_scid=00000000000000028fd582cc1d443743
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=62
+[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x4a dcid_len=16 pn_len=2 truncated_pn=22189
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=44
+[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x48 dcid_len=16 pn_len=4 truncated_pn=3364783441
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=44
+[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x41 dcid_len=16 pn_len=1 truncated_pn=9
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=113
+[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x53 dcid_len=16 pn_len=2 truncated_pn=9889
+[quic] key CLIENT_TRAFFIC_SECRET_0 client_random=655238e2 dcid=00000000000000028fd582cc1d443743
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=62
+[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x4a dcid_len=16 pn_len=2 truncated_pn=22189
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=44
+[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x48 dcid_len=16 pn_len=4 truncated_pn=3364783441
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=44
+[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x41 dcid_len=16 pn_len=1 truncated_pn=9
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=113
+[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x53 dcid_len=16 pn_len=2 truncated_pn=9889
+[quic-debug] gateway UDP packet captured len=608 src=c0a8fa0a dst=c0a8fa01 src_port=443 dst_port=35364 first=0x4b
+[quic-debug] gateway UDP packet captured len=43 src=c0a8fa0a dst=c0a8fa01 src_port=443 dst_port=35364 first=0x56
+[quic-debug] gateway UDP packet captured len=43 src=c0a8fa0a dst=c0a8fa01 src_port=443 dst_port=35364 first=0x40
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=62
+[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x4a dcid_len=16 pn_len=2 truncated_pn=22189
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=44
+[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x48 dcid_len=16 pn_len=4 truncated_pn=3364783441
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=44
+[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x41 dcid_len=16 pn_len=1 truncated_pn=9
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=113
+[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x53 dcid_len=16 pn_len=2 truncated_pn=9889
+[quic-debug] discarding pending packet after 3 decrypt attempts len=62
+[quic-debug] discarding pending packet after 3 decrypt attempts len=44
+[quic-debug] discarding pending packet after 3 decrypt attempts len=44
+[quic-debug] discarding pending packet after 3 decrypt attempts len=113
+[quic-debug] gateway UDP packet captured len=43 src=c0a8fa01 dst=c0a8fa0a src_port=35364 dst_port=443 first=0x44
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=43
+[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x44 dcid_len=16 pn_len=1 truncated_pn=233
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=43
+[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x44 dcid_len=16 pn_len=1 truncated_pn=233
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=43
+[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x44 dcid_len=16 pn_len=1 truncated_pn=233
+[quic-debug] discarding pending packet after 3 decrypt attempts len=43
+flow:
+  id: 192.168.250.10:41848->192.168.250.20:80/TCP
+  event: TCP FIN/RST received
+  packet_count: 4
+  total_bytes: 456
+  tcp_flags: 0x0000001b
+  first_20_bytes: [ 47 45 54 20 2f 20 48 54 54 50 2f 31 2e 30 0d 0a 48 6f 73 74 ]
+  last_seen_tsc: 66067136190648
+  last_tsc: 66067136190648
+[quic-debug] gateway UDP packet captured len=273 src=c0a8fa0a dst=c0a8fa01 src_port=443 dst_port=35364 first=0x4b
+[quic-debug] gateway UDP packet captured len=43 src=c0a8fa01 dst=c0a8fa0a src_port=35364 dst_port=443 first=0x51
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=43
+[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x51 dcid_len=16 pn_len=4 truncated_pn=351531963
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=43
+[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x51 dcid_len=16 pn_len=4 truncated_pn=351531963
+[quic-debug] gateway UDP packet captured len=42 src=c0a8fa01 dst=c0a8fa0a src_port=35364 dst_port=443 first=0x4f
+[quic-debug] gateway UDP packet captured len=41 src=c0a8fa0a dst=c0a8fa01 src_port=443 dst_port=35364 first=0x44
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=43
+[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x51 dcid_len=16 pn_len=4 truncated_pn=351531963
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=42
+[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x4f dcid_len=16 pn_len=4 truncated_pn=999194167
+[quic-debug] discarding pending packet after 3 decrypt attempts len=43
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=42
+[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x4f dcid_len=16 pn_len=4 truncated_pn=999194167
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=42
+[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x4f dcid_len=16 pn_len=4 truncated_pn=999194167
+[quic-debug] discarding pending packet after 3 decrypt attempts len=42
+flow:
+  id: 192.168.250.1:35364->192.168.250.10:443/UDP
+  event: idle_2s_gc
+  packet_count: 9
+  total_bytes: 3169
+  tcp_flags: 0x00000000
+  first_20_bytes: [ ce 00 00 00 01 10 74 fc 8c d9 d4 f1 06 6f 1a 9d ae be ac 20 ]
+  quic_pairs_seen:
+    - source: 65 56 0c 6e 9b 4f 3c 44 ba 14 13 c2 2b 76 81 3d ed 8e d9 e9
+      destination: 74 fc 8c d9 d4 f1 06 6f 1a 9d ae be ac 20 ca 7f
+      packets: 1
+    - source: 65 56 0c 6e 9b 4f 3c 44 ba 14 13 c2 2b 76 81 3d ed 8e d9 e9
+      destination: 00 00 00 00 00 00 00 02 8f d5 82 cc 1d 44 37 43 a1 6f 2d e4
+      packets: 1
+  last_seen_tsc: 66067137624672
+  last_tsc: 66067137624672
+flow:
+  id: 192.168.250.10:443->192.168.250.1:35364/UDP
+  event: idle_2s_gc
+  packet_count: 7
+  total_bytes: 3020
+  tcp_flags: 0x00000000
+  first_20_bytes: [ ce 00 00 00 01 14 65 56 0c 6e 9b 4f 3c 44 ba 14 13 c2 2b 76 ]
+  quic_pairs_seen:
+    - source: 00 00 00 00 00 00 00 02 8f d5 82 cc 1d 44 37 43 a1 6f 2d e4
+      destination: 65 56 0c 6e 9b 4f 3c 44 ba 14 13 c2 2b 76 81 3d ed 8e d9 e9
+      packets: 2
+  last_seen_tsc: 66067137626822
+  last_tsc: 66067137626822
+flow:
+  id: 192.168.250.1:0->192.168.250.10:0/ICMP
+  event: idle_2s_gc
+  packet_count: 1
+  total_bytes: 111
+  tcp_flags: 0x00000000
+  first_20_bytes: [ 03 03 72 9d 00 00 00 00 45 00 00 45 00 00 40 00 40 11 c5 4a ]
+  last_seen_tsc: 66067138437554
+  last_tsc: 66067138437554
+[cleanup] removed vhost socket /tmp/vhost-user1
+[cleanup] removed vhost socket /tmp/vhost-user2
+[quic-debug] AF_UNIX key socket closed and removed: /var/lib/quic-keys/dpdk.sock

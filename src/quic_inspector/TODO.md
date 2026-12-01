@@ -1,0 +1,21 @@
+# QUIC Inspector TODO
+
+- [ ] Capture and decrypt QUIC v1 Initial packets correctly.
+- [ ] Extract the TLS `ClientRandom` from the decrypted Initial `CRYPTO` frame and join it to the keylog datagrams.
+- [ ] Capture the client DCID/SCID from the client Initial packet.
+- [ ] Capture the server SCID from server Initial/Handshake long-header packets.
+- [ ] Replace the temporary 16-byte Short-Header DCID fallback with confirmed bidirectional CID mapping.
+- [ ] Verify QUIC 1-RTT header protection deprotection, packet-number recovery, nonce construction, and AES-GCM AAD.
+- [ ] Verify client and server application secrets are selected by packet direction.
+- [ ] Feed decrypted payloads through a single QUIC frame parser.
+- [ ] Parse HTTP/3 `HEADERS` frames before QPACK decoding.
+- [ ] Maintain per-session QPACK decoder state and QPACK encoder-stream state.
+- [ ] Handle dynamic QPACK tables and blocked streams.
+- [ ] Handle UDP datagrams containing coalesced QUIC packets.
+- [ ] Handle packet loss, retransmissions, packet-number lengths, and connection migration.
+- [ ] Expire stale pending packets and QUIC sessions safely.
+- [ ] Add successful decrypt/debug output for packet number and plaintext length.
+- [ ] Print HTTP/3 request pseudo-headers such as `:method` and `:path`.
+- [ ] Print HTTP/3 response pseudo-headers such as `:status`.
+- [ ] Re-run `make clean && make` after all QUIC implementation changes.
+- [ ] Test against `https://192.168.250.10` with `QUIC_INSPECTOR_DEBUG=1` and verify an actual `GET` or `:method GET` line is printed.
