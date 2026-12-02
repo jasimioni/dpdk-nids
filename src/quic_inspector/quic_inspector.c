@@ -695,7 +695,7 @@ static uint64_t quic_varint(const uint8_t *p, size_t len, size_t *pos)
     size_t n = 1u << (b0 >> 6);
     if (*pos + n - 1 > len)
         return UINT64_MAX;
-    uint64_t v = b0 & (0xff >> (b0 >> 6));
+    uint64_t v = b0 & 0x3f;
     for (size_t i = 1; i < n; ++i)
         v = (v << 8) | p[(*pos)++];
     return v;
@@ -789,9 +789,9 @@ static bool quic_hkdf_expand(const uint8_t *secret, size_t secret_len,
         return false;
 
     bool ok = EVP_PKEY_derive_init(ctx) > 0 &&
+              EVP_PKEY_CTX_set_hkdf_mode(ctx, EVP_PKEY_HKDEF_MODE_EXPAND_ONLY) > 0 &&
               EVP_PKEY_CTX_set_hkdf_md(ctx, EVP_sha256()) > 0 &&
               EVP_PKEY_CTX_set1_hkdf_key(ctx, secret, (int)secret_len) > 0 &&
-              EVP_PKEY_CTX_set1_hkdf_salt(ctx, (const uint8_t *)"", 0) > 0 &&
               EVP_PKEY_CTX_add1_hkdf_info(ctx, info, (int)pos) > 0;
     size_t derived_len = out_len;
     if (ok)
@@ -810,6 +810,20 @@ static struct quic_key_session *quic_session_for_random_or_oldest(void)
 }
 
 static void quic_process_pending(void);
+static uint8_t quic_exact_dcid_len(const struct quic_key_session *session,
+                                   bool from_server,
+                                   const uint8_t *packet,
+                                   size_t packet_len)
+{
+    (void)packet;
+    (void)packet_len;
+    if (from_server)
+        return session->client_scid_len > 0 ? session->client_scid_len
+                                            : session->dcid_len;
+    return session->server_scid_len > 0 ? session->server_scid_len
+                                        : session->dcid_len;
+}
+
 static bool decrypt_quic_packet(const uint8_t *packet, size_t packet_len,
                                 struct quic_key_session *session,
                                 bool from_server, uint8_t *plaintext,
@@ -917,6 +931,10 @@ static void quic_fill_direction_cids_from_pending(struct quic_key_session *sessi
             dcid_len = QUIC_MAX_DCID_LEN;
 
         if (from_server) {
+            session->server_ip = p->src_ip;
+            session->client_ip = p->dst_ip;
+            session->server_port = p->src_port;
+            session->client_port = p->dst_port;
             if (session->client_scid_len == 0) {
                 memcpy(session->client_scid, p->data + 1, dcid_len);
                 session->client_scid_len = dcid_len;
@@ -924,6 +942,10 @@ static void quic_fill_direction_cids_from_pending(struct quic_key_session *sessi
                 quic_print_cid("fallback_client_scid", session->client_scid, dcid_len);
             }
         } else {
+            session->client_ip = p->src_ip;
+            session->server_ip = p->dst_ip;
+            session->client_port = p->src_port;
+            session->server_port = p->dst_port;
             if (session->server_scid_len == 0) {
                 memcpy(session->server_scid, p->data + 1, dcid_len);
                 session->server_scid_len = dcid_len;
@@ -949,7 +971,7 @@ static bool quic_initial_hkdf_expand(const uint8_t *secret, size_t secret_len,
                                       size_t out_len)
 {
     uint8_t info[128];
-    static const char prefix[] = "tls13 quicv1 ";
+    static const char prefix[] = "tls13 ";
     size_t pos = 0;
     size_t label_len = strlen(label);
 
@@ -967,9 +989,9 @@ static bool quic_initial_hkdf_expand(const uint8_t *secret, size_t secret_len,
         return false;
 
     bool ok = EVP_PKEY_derive_init(ctx) > 0 &&
+              EVP_PKEY_CTX_set_hkdf_mode(ctx, EVP_PKEY_HKDEF_MODE_EXPAND_ONLY) > 0 &&
               EVP_PKEY_CTX_set_hkdf_md(ctx, EVP_sha256()) > 0 &&
               EVP_PKEY_CTX_set1_hkdf_key(ctx, secret, (int)secret_len) > 0 &&
-              EVP_PKEY_CTX_set1_hkdf_salt(ctx, (const uint8_t *)"", 0) > 0 &&
               EVP_PKEY_CTX_add1_hkdf_info(ctx, info, (int)pos) > 0;
     size_t n = out_len;
     if (ok)
@@ -1007,15 +1029,25 @@ static bool quic_initial_keys(const uint8_t *dcid, size_t dcid_len,
 
 static bool quic_extract_initial_client_random(const uint8_t *packet,
                                                 size_t packet_len,
+                                                bool server,
+                                                const uint8_t *key_derivation_dcid,
+                                                uint8_t key_derivation_dcid_len,
                                                 uint8_t *random,
                                                 uint8_t *dcid,
                                                 uint8_t *dcid_len,
                                                 uint8_t *scid,
                                                 uint8_t *scid_len)
 {
+    QUIC_DEBUG("attempting Initial parse len=%zu header=0x%02x",
+               packet_len, packet_len > 0 ? packet[0] : 0);
     if (packet_len < 21 || (packet[0] & 0x80) == 0 || packet[1] != 0x00 ||
         packet[2] != 0x00 || packet[3] != 0x00 || packet[4] != 0x01)
         return false;
+
+    QUIC_DEBUG("Initial raw prefix:");
+    for (size_t i = 0; i < (packet_len < 64 ? packet_len : 64); ++i) {
+        QUIC_DEBUG("Initial raw[%02zu]=0x%02x", i, packet[i]);
+    }
 
     size_t pos = 5;
     uint8_t packet_dcid_len = packet[pos++];
@@ -1043,21 +1075,38 @@ static bool quic_extract_initial_client_random(const uint8_t *packet,
 
     if (pos >= packet_len)
         return false;
+    QUIC_DEBUG("Initial pre-Length pos=%zu byte=0x%02x",
+               pos, pos < packet_len ? packet[pos] : 0);
+    /* The packet length field follows the Token field and precedes PN/Payload.
+       pn_offset is therefore the offset immediately after this varint. */
     uint64_t packet_length = quic_varint(packet, packet_len, &pos);
     if (packet_length == UINT64_MAX)
         return false;
 
+    QUIC_DEBUG("Initial header fields dcid_len=%u scid_len=%u packet_length_varint=%llu pn_offset=%zu",
+               packet_dcid_len, packet_scid_len,
+               (unsigned long long)packet_length, pos);
     size_t pn_offset = pos;
-    if (pn_offset + 4 + 16 > packet_len)
+    /* packet_length includes the Packet Number and Payload fields, but not
+       the preceding fixed parts of the Long Header. */
+    size_t packet_end = pn_offset + (size_t)packet_length;
+    if (packet_end > packet_len) {
+        QUIC_DEBUG("Initial packet length exceeds UDP datagram packet_end=%zu packet_len=%zu packet_length=%llu",
+                   packet_end, packet_len, (unsigned long long)packet_length);
+        packet_end = packet_len;
+    }
+    if (pn_offset + 4 + 16 > packet_end)
         return false;
 
     uint8_t key[16], iv[12], hp[16], mask[16], aad[1500], nonce[12];
     uint8_t plaintext[4096];
-    if (!quic_initial_keys(dcid, packet_dcid_len, false, key, iv, hp))
+    if (!quic_initial_keys(key_derivation_dcid ? key_derivation_dcid : dcid,
+                           key_derivation_dcid ? key_derivation_dcid_len : packet_dcid_len,
+                           server, key, iv, hp))
         return false;
 
     size_t sample_offset = pn_offset + 4;
-    if (sample_offset + 16 > packet_len)
+    if (sample_offset + 16 > packet_end)
         return false;
 
     EVP_CIPHER_CTX *hpctx = EVP_CIPHER_CTX_new();
@@ -1074,7 +1123,7 @@ static bool quic_extract_initial_client_random(const uint8_t *packet,
 
     uint8_t first = packet[0] ^ (mask[0] & 0x0f);
     uint8_t pn_len = (first & 0x03) + 1;
-    if (pn_offset + pn_len + 16 > packet_len)
+    if (pn_offset + pn_len + 16 > packet_end)
         return false;
 
     memcpy(aad, packet, pn_offset + pn_len);
@@ -1086,11 +1135,11 @@ static bool quic_extract_initial_client_random(const uint8_t *packet,
     }
 
     memcpy(nonce, iv, sizeof(iv));
-    for (uint8_t i = 0; i < 4; ++i)
-        nonce[11 - i] ^= (uint8_t)((pn >> (8 * i)) & 0xff);
+    for (uint8_t i = 0; i < 8; ++i)
+        nonce[11 - i] ^= (uint8_t)(((uint64_t)pn >> (8 * i)) & 0xff);
 
     const uint8_t *ciphertext = packet + pn_offset + pn_len;
-    size_t ciphertext_len = packet_len - pn_offset - pn_len;
+    size_t ciphertext_len = packet_end - pn_offset - pn_len;
     if (ciphertext_len < 16)
         return false;
 
@@ -1110,8 +1159,11 @@ static bool quic_extract_initial_client_random(const uint8_t *packet,
                                   (void *)(ciphertext + ciphertext_len - 16)) == 1 &&
               EVP_DecryptFinal_ex(ctx, plaintext + out_len, &final_len) == 1;
     EVP_CIPHER_CTX_free(ctx);
-    if (!ok)
+    if (!ok) {
+        QUIC_DEBUG("Initial packet AES-GCM decrypt failed dcid_len=%u scid_len=%u", packet_dcid_len, packet_scid_len);
         return false;
+    }
+    QUIC_DEBUG("Initial packet AES-GCM decrypt success dcid_len=%u scid_len=%u", packet_dcid_len, packet_scid_len);
 
     size_t plain_len = (size_t)(out_len + final_len);
     size_t cpos = 0;
@@ -1161,8 +1213,24 @@ static void quic_record_pending(const uint8_t *udp_payload, size_t udp_len,
     if ((udp_payload[0] & 0x80) != 0 && udp_len >= 21) {
         uint8_t random[32], dcid[QUIC_MAX_DCID_LEN], scid[QUIC_MAX_DCID_LEN];
         uint8_t dcid_len = 0, scid_len = 0;
-        if (quic_extract_initial_client_random(udp_payload, udp_len, random,
-                                               dcid, &dcid_len, scid, &scid_len)) {
+        bool initial_from_server = src_ip == rte_cpu_to_be_32(quic_gateways[0].ip_be);
+        const uint8_t *key_derivation_dcid = NULL;
+        uint8_t key_derivation_dcid_len = 0;
+        if (initial_from_server) {
+            for (size_t i = 0; i < QUIC_SESSION_MAX; ++i) {
+                struct quic_key_session *candidate = &quic_sessions[i];
+                if (candidate->active && candidate->initial_dcid_len > 0 &&
+                    candidate->client_ip == dst_ip && candidate->server_ip == src_ip &&
+                    candidate->client_port == dst_port && candidate->server_port == src_port) {
+                    key_derivation_dcid = candidate->initial_dcid;
+                    key_derivation_dcid_len = candidate->initial_dcid_len;
+                    break;
+                }
+            }
+        }
+        if (quic_extract_initial_client_random(udp_payload, udp_len, initial_from_server,
+                                               key_derivation_dcid, key_derivation_dcid_len,
+                                               random, dcid, &dcid_len, scid, &scid_len)) {
             struct quic_key_session *session = find_session_by_random(random);
             if (!session)
                 session = new_quic_session();
@@ -1184,25 +1252,76 @@ static void quic_record_pending(const uint8_t *udp_payload, size_t udp_len,
         }
     }
 
-    /* Capture server SCID from any valid QUIC v1 Initial/Handshake long header. */
+    /* Capture Client/Server CIDs directly from cleartext QUIC long headers.
+       This avoids guessing every Short Header DCID length as 16 bytes. */
     if ((udp_payload[0] & 0x80) != 0 && udp_len >= 7 &&
         udp_payload[1] == 0x00 && udp_payload[2] == 0x00 &&
         udp_payload[3] == 0x00 && udp_payload[4] == 0x01) {
+        bool from_server = src_ip == rte_cpu_to_be_32(quic_gateways[0].ip_be);
         uint8_t dcid_len = udp_payload[5];
         if (dcid_len <= QUIC_MAX_DCID_LEN && 6u + dcid_len + 1u <= udp_len) {
             uint8_t scid_len_offset = 6u + dcid_len;
             uint8_t scid_len = udp_payload[scid_len_offset];
+
             if (scid_len <= QUIC_MAX_DCID_LEN &&
                 scid_len_offset + 1u + scid_len <= udp_len) {
-                for (size_t i = 0; i < QUIC_SESSION_MAX; ++i) {
-                    struct quic_key_session *session = &quic_sessions[i];
-                    if (session->active && session->client_scid_len == dcid_len &&
-                        memcmp(session->client_scid, udp_payload + 6, dcid_len) == 0) {
+                struct quic_key_session *session = NULL;
+
+                /* Client Initial: DCID=server-chosen route CID, SCID=client CID. */
+                if (!from_server) {
+                    for (size_t i = 0; i < QUIC_SESSION_MAX; ++i) {
+                        if (quic_sessions[i].active &&
+                            quic_sessions[i].client_ip == src_ip &&
+                            quic_sessions[i].server_ip == dst_ip &&
+                            quic_sessions[i].client_port == src_port &&
+                            quic_sessions[i].server_port == dst_port) {
+                            session = &quic_sessions[i];
+                            break;
+                        }
+                    }
+                    if (!session)
+                        session = new_quic_session();
+                    if (session) {
+                        memcpy(session->initial_dcid, udp_payload + 6, dcid_len);
+                        session->initial_dcid_len = dcid_len;
+                        memcpy(session->client_scid, udp_payload + scid_len_offset + 1, scid_len);
+                        session->client_scid_len = scid_len;
+                        session->client_ip = src_ip;
+                        session->server_ip = dst_ip;
+                        session->client_port = src_port;
+                        session->server_port = dst_port;
+                        QUIC_DEBUG("captured client Initial DCID/SCID from cleartext header");
+                        quic_print_cid("initial_dcid", session->initial_dcid, dcid_len);
+                        quic_print_cid("client_scid", session->client_scid, scid_len);
+                    }
+                } else {
+                    /* Server Initial/Handshake: DCID=client SCID, SCID=server SCID. */
+                    for (size_t i = 0; i < QUIC_SESSION_MAX; ++i) {
+                        struct quic_key_session *candidate = &quic_sessions[i];
+                        if (candidate->active && candidate->client_scid_len == dcid_len &&
+                            memcmp(candidate->client_scid, udp_payload + 6, dcid_len) == 0) {
+                            session = candidate;
+                            break;
+                        }
+                        if (candidate->active && candidate->client_ip == dst_ip &&
+                            candidate->server_ip == src_ip &&
+                            candidate->client_port == dst_port &&
+                            candidate->server_port == src_port) {
+                            session = candidate;
+                            break;
+                        }
+                    }
+                    if (!session)
+                        session = new_quic_session();
+                    if (session) {
                         memcpy(session->server_scid, udp_payload + scid_len_offset + 1, scid_len);
                         session->server_scid_len = scid_len;
-                        QUIC_DEBUG("captured server SCID");
+                        session->client_ip = dst_ip;
+                        session->server_ip = src_ip;
+                        session->client_port = dst_port;
+                        session->server_port = src_port;
+                        QUIC_DEBUG("captured server SCID from cleartext long header");
                         quic_print_cid("server_scid", session->server_scid, scid_len);
-                        break;
                     }
                 }
             }
@@ -1310,6 +1429,29 @@ static void quic_process_pending(void)
         struct quic_key_session *session = NULL;
 
         if ((p->data[0] & 0x80) == 0) {
+            /* Prefer exact 5-tuple session correlation before relying on CID fallback. */
+            for (size_t j = 0; j < QUIC_SESSION_MAX; ++j) {
+                struct quic_key_session *candidate = &quic_sessions[j];
+                if (!candidate->active || !candidate->have_client_random)
+                    continue;
+                if (from_server) {
+                    if (p->src_ip == candidate->server_ip && p->dst_ip == candidate->client_ip &&
+                        p->src_port == candidate->server_port && p->dst_port == candidate->client_port) {
+                        session = candidate;
+                        QUIC_DEBUG("session matched by 5-tuple direction=server->client");
+                        break;
+                    }
+                } else {
+                    if (p->src_ip == candidate->client_ip && p->dst_ip == candidate->server_ip &&
+                        p->src_port == candidate->client_port && p->dst_port == candidate->server_port) {
+                        session = candidate;
+                        QUIC_DEBUG("session matched by 5-tuple direction=client->server");
+                        break;
+                    }
+                }
+            }
+
+            if (!session) {
             for (size_t j = 0; j < QUIC_SESSION_MAX; ++j) {
                 struct quic_key_session *candidate = &quic_sessions[j];
                 uint8_t *expected = from_server ? candidate->client_scid : candidate->server_scid;
@@ -1322,9 +1464,13 @@ static void quic_process_pending(void)
                     break;
                 }
             }
+            }
         }
 
         if (!session)
+            continue;
+
+        if ((from_server ? session->server_secret_len : session->client_secret_len) == 0)
             continue;
 
         uint8_t plaintext[QUIC_MAX_PACKET_LEN];
@@ -1361,7 +1507,7 @@ static bool decrypt_quic_packet(const uint8_t *packet, size_t packet_len,
     if (secret_len == 0)
         return false;
 
-    uint8_t dcid_len = from_server ? session->client_scid_len : session->server_scid_len;
+    uint8_t dcid_len = quic_exact_dcid_len(session, from_server, packet, packet_len);
     if (dcid_len == 0)
         dcid_len = session->dcid_len;
 
@@ -1371,6 +1517,9 @@ static bool decrypt_quic_packet(const uint8_t *packet, size_t packet_len,
 
     QUIC_DEBUG("1-RTT decrypt attempt direction=%s dcid_len=%u packet_len=%zu",
                from_server ? "server->client" : "client->server", dcid_len, packet_len);
+    QUIC_DEBUG("1-RTT raw DCID:");
+    for (uint8_t i = 0; i < dcid_len; ++i)
+        QUIC_DEBUG("1-RTT DCID[%02u]=0x%02x", i, packet[1 + i]);
 
     size_t key_len = secret_len >= 48 ? 32 : 16;
     uint8_t key[32], iv[12], hp[32], mask[16], nonce[12];
@@ -1402,9 +1551,12 @@ static bool decrypt_quic_packet(const uint8_t *packet, size_t packet_len,
     if (pn_offset + pn_len + 16 > packet_len)
         return false;
 
+    QUIC_DEBUG("1-RTT header aid pn_offset=%zu cid_len=%u pn_len_hint=%u first_cipher=0x%02x",
+               pn_offset, dcid_len, (packet[0] & 0x03) + 1, packet[0]);
+
     uint8_t aad[1500];
     memcpy(aad, packet, pn_offset + pn_len);
-    aad[0] = (first & 0xe7) | (pn_len - 1);
+    aad[0] = first;
 
     uint32_t truncated_pn = 0;
     for (uint8_t i = 0; i < pn_len; ++i) {
@@ -1427,6 +1579,8 @@ static bool decrypt_quic_packet(const uint8_t *packet, size_t packet_len,
     if (ciphertext_len < 16)
         return false;
 
+    QUIC_DEBUG("1-RTT crypto candidates: secret_len=%zu aes_gcm=%s",
+               secret_len, key_len == 32 ? "aes-256-gcm" : "aes-128-gcm");
     bool decrypted = false;
     size_t plaintext_len_out = 0;
 
@@ -1436,8 +1590,8 @@ static bool decrypt_quic_packet(const uint8_t *packet, size_t packet_len,
             continue;
 
         memcpy(nonce, iv, sizeof(iv));
-        for (uint8_t i = 0; i < 4; ++i)
-            nonce[11 - i] ^= (uint8_t)(((uint64_t)candidate >> (8 * i)) & 0xff);
+        for (uint8_t i = 0; i < 8; ++i)
+            nonce[11 - i] ^= (uint8_t)(((uint64_t)pn >> (8 * i)) & 0xff);
 
         EVP_CIPHER_CTX *ctx = EVP_CIPHER_CTX_new();
         if (!ctx)
@@ -1545,7 +1699,10 @@ inspect_packet(struct rte_mbuf *mbuf, uint16_t port_id)
             }
             udp = (const struct rte_udp_hdr *)l4;
             l4_offset = sizeof(struct rte_udp_hdr);
-            payload_len = packet_bytes - sizeof(struct rte_ether_hdr) - ip_hlen - l4_offset;
+            uint16_t udp_len = rte_be_to_cpu_16(udp->dgram_len);
+            if (udp_len < sizeof(struct rte_udp_hdr) || udp_len > payload_len)
+                return;
+            payload_len = udp_len - sizeof(struct rte_udp_hdr);
             build_ipv4_key(&key, ip, NULL, udp, proto);
         } else {
             build_ipv4_key(&key, ip, NULL, NULL, proto);
@@ -1579,7 +1736,10 @@ inspect_packet(struct rte_mbuf *mbuf, uint16_t port_id)
             }
             udp = (const struct rte_udp_hdr *)l4;
             l4_offset = sizeof(struct rte_udp_hdr);
-            payload_len = packet_bytes - sizeof(struct rte_ether_hdr) - sizeof(struct rte_ipv6_hdr) - l4_offset;
+            uint16_t udp_len = rte_be_to_cpu_16(udp->dgram_len);
+            if (udp_len < sizeof(struct rte_udp_hdr) || udp_len > payload_len)
+                return;
+            payload_len = udp_len - sizeof(struct rte_udp_hdr);
             build_ipv6_key(&key, ip6, NULL, udp, proto);
         } else {
             build_ipv6_key(&key, ip6, NULL, NULL, proto);

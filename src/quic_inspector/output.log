@@ -15,124 +15,890 @@ Enable promiscuous mode on port 1 failed: -95
 [quic] listening for TLS secrets on /var/lib/quic-keys/dpdk.sock
 [quic-debug] AF_UNIX datagram socket created and chmod 0666: /var/lib/quic-keys/dpdk.sock
 flow_feature_extractor running. Tracking flows and reporting events at 20 packets, 2s idle expiry, and FIN closure.
-[quic-debug] gateway UDP packet captured len=1200 src=c0a8fa01 dst=c0a8fa0a src_port=35364 dst_port=443 first=0xce
-[quic-debug] received key datagram label=SERVER_TRAFFIC_SECRET_0 client_random=655238e2 secret_len=32
-[quic] key SERVER_TRAFFIC_SECRET_0 client_random=655238e2 dcid=
-[quic-debug] gateway UDP packet captured len=1200 src=c0a8fa0a dst=c0a8fa01 src_port=443 dst_port=35364 first=0xce
-[quic-debug] gateway UDP packet captured len=518 src=c0a8fa0a dst=c0a8fa01 src_port=443 dst_port=35364 first=0xe6
-[quic-debug] gateway UDP packet captured len=1200 src=c0a8fa01 dst=c0a8fa0a src_port=35364 dst_port=443 first=0xc9
-[quic-debug] gateway UDP packet captured len=62 src=c0a8fa01 dst=c0a8fa0a src_port=35364 dst_port=443 first=0x4a
-[quic-debug] gateway UDP packet captured len=44 src=c0a8fa01 dst=c0a8fa0a src_port=35364 dst_port=443 first=0x48
-[quic-debug] gateway UDP packet captured len=44 src=c0a8fa01 dst=c0a8fa0a src_port=35364 dst_port=443 first=0x41
-[quic-debug] gateway UDP packet captured len=113 src=c0a8fa01 dst=c0a8fa0a src_port=35364 dst_port=443 first=0x53
-[quic-debug] received key datagram label=CLIENT_TRAFFIC_SECRET_0 client_random=655238e2 secret_len=32
-[quic-debug] fallback server SCID from client Short Header
-[quic-debug] fallback_server_scid=00000000000000028fd582cc1d443743
-[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=62
-[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x4a dcid_len=16 pn_len=2 truncated_pn=22189
-[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=44
-[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x48 dcid_len=16 pn_len=4 truncated_pn=3364783441
-[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=44
-[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x41 dcid_len=16 pn_len=1 truncated_pn=9
-[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=113
-[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x53 dcid_len=16 pn_len=2 truncated_pn=9889
-[quic] key CLIENT_TRAFFIC_SECRET_0 client_random=655238e2 dcid=00000000000000028fd582cc1d443743
-[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=62
-[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x4a dcid_len=16 pn_len=2 truncated_pn=22189
-[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=44
-[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x48 dcid_len=16 pn_len=4 truncated_pn=3364783441
-[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=44
-[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x41 dcid_len=16 pn_len=1 truncated_pn=9
-[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=113
-[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x53 dcid_len=16 pn_len=2 truncated_pn=9889
-[quic-debug] gateway UDP packet captured len=608 src=c0a8fa0a dst=c0a8fa01 src_port=443 dst_port=35364 first=0x4b
-[quic-debug] gateway UDP packet captured len=43 src=c0a8fa0a dst=c0a8fa01 src_port=443 dst_port=35364 first=0x56
-[quic-debug] gateway UDP packet captured len=43 src=c0a8fa0a dst=c0a8fa01 src_port=443 dst_port=35364 first=0x40
-[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=62
-[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x4a dcid_len=16 pn_len=2 truncated_pn=22189
-[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=44
-[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x48 dcid_len=16 pn_len=4 truncated_pn=3364783441
-[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=44
-[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x41 dcid_len=16 pn_len=1 truncated_pn=9
-[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=113
-[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x53 dcid_len=16 pn_len=2 truncated_pn=9889
-[quic-debug] discarding pending packet after 3 decrypt attempts len=62
-[quic-debug] discarding pending packet after 3 decrypt attempts len=44
-[quic-debug] discarding pending packet after 3 decrypt attempts len=44
-[quic-debug] discarding pending packet after 3 decrypt attempts len=113
-[quic-debug] gateway UDP packet captured len=43 src=c0a8fa01 dst=c0a8fa0a src_port=35364 dst_port=443 first=0x44
-[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=43
-[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x44 dcid_len=16 pn_len=1 truncated_pn=233
-[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=43
-[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x44 dcid_len=16 pn_len=1 truncated_pn=233
-[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=43
-[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x44 dcid_len=16 pn_len=1 truncated_pn=233
-[quic-debug] discarding pending packet after 3 decrypt attempts len=43
+[quic-debug] gateway UDP packet captured len=1200 src=c0a8fa46 dst=c0a8fa0a src_port=57307 dst_port=443 first=0xc8
+[quic-debug] attempting Initial parse len=1200 header=0xc8
+[quic-debug] Initial raw prefix:
+[quic-debug] Initial raw[00]=0xc8
+[quic-debug] Initial raw[01]=0x00
+[quic-debug] Initial raw[02]=0x00
+[quic-debug] Initial raw[03]=0x00
+[quic-debug] Initial raw[04]=0x01
+[quic-debug] Initial raw[05]=0x10
+[quic-debug] Initial raw[06]=0x9c
+[quic-debug] Initial raw[07]=0x1d
+[quic-debug] Initial raw[08]=0xcb
+[quic-debug] Initial raw[09]=0x6c
+[quic-debug] Initial raw[10]=0x19
+[quic-debug] Initial raw[11]=0x0f
+[quic-debug] Initial raw[12]=0x25
+[quic-debug] Initial raw[13]=0x8a
+[quic-debug] Initial raw[14]=0xa1
+[quic-debug] Initial raw[15]=0x39
+[quic-debug] Initial raw[16]=0xb5
+[quic-debug] Initial raw[17]=0x2c
+[quic-debug] Initial raw[18]=0xa6
+[quic-debug] Initial raw[19]=0x26
+[quic-debug] Initial raw[20]=0x73
+[quic-debug] Initial raw[21]=0x83
+[quic-debug] Initial raw[22]=0x14
+[quic-debug] Initial raw[23]=0x93
+[quic-debug] Initial raw[24]=0x4b
+[quic-debug] Initial raw[25]=0x54
+[quic-debug] Initial raw[26]=0xc0
+[quic-debug] Initial raw[27]=0xec
+[quic-debug] Initial raw[28]=0xce
+[quic-debug] Initial raw[29]=0x8c
+[quic-debug] Initial raw[30]=0x93
+[quic-debug] Initial raw[31]=0xde
+[quic-debug] Initial raw[32]=0x74
+[quic-debug] Initial raw[33]=0xe6
+[quic-debug] Initial raw[34]=0x3b
+[quic-debug] Initial raw[35]=0x94
+[quic-debug] Initial raw[36]=0x2b
+[quic-debug] Initial raw[37]=0x69
+[quic-debug] Initial raw[38]=0x2c
+[quic-debug] Initial raw[39]=0x11
+[quic-debug] Initial raw[40]=0x42
+[quic-debug] Initial raw[41]=0x05
+[quic-debug] Initial raw[42]=0x7c
+[quic-debug] Initial raw[43]=0x00
+[quic-debug] Initial raw[44]=0x41
+[quic-debug] Initial raw[45]=0x0f
+[quic-debug] Initial raw[46]=0xbc
+[quic-debug] Initial raw[47]=0xd9
+[quic-debug] Initial raw[48]=0x26
+[quic-debug] Initial raw[49]=0xd7
+[quic-debug] Initial raw[50]=0xb8
+[quic-debug] Initial raw[51]=0x64
+[quic-debug] Initial raw[52]=0xb8
+[quic-debug] Initial raw[53]=0x2b
+[quic-debug] Initial raw[54]=0x58
+[quic-debug] Initial raw[55]=0xba
+[quic-debug] Initial raw[56]=0x84
+[quic-debug] Initial raw[57]=0xd5
+[quic-debug] Initial raw[58]=0x28
+[quic-debug] Initial raw[59]=0x6c
+[quic-debug] Initial raw[60]=0x95
+[quic-debug] Initial raw[61]=0xb9
+[quic-debug] Initial raw[62]=0x6f
+[quic-debug] Initial raw[63]=0x78
+[quic-debug] Initial pre-Length pos=44 byte=0x41
+[quic-debug] Initial header fields dcid_len=16 scid_len=20 packet_length_varint=271 pn_offset=46
+[quic-debug] Initial packet AES-GCM decrypt success dcid_len=16 scid_len=20
+[quic-debug] extracted TLS ClientRandom from Initial CRYPTO frame
+[quic-debug] mapped Initial packet to ClientRandom and client SCID
+[quic-debug] initial_dcid=9c1dcb6c190f258aa139b52ca6267383
+[quic-debug] client_scid=934b54c0ecce8c93de74e63b942b692c1142057c
+[quic-debug] captured client Initial DCID/SCID from cleartext header
+[quic-debug] initial_dcid=9c1dcb6c190f258aa139b52ca6267383
+[quic-debug] client_scid=934b54c0ecce8c93de74e63b942b692c1142057c
+[quic-debug] received key datagram label=SERVER_TRAFFIC_SECRET_0 client_random=7e7c2245 secret_len=32
+[quic] key SERVER_TRAFFIC_SECRET_0 client_random=7e7c2245 dcid=934b54c0ecce8c93de74e63b942b692c1142057c
+[quic-debug] gateway UDP packet captured len=1200 src=c0a8fa0a dst=c0a8fa46 src_port=443 dst_port=57307 first=0xc3
+[quic-debug] attempting Initial parse len=1200 header=0xc3
+[quic-debug] Initial raw prefix:
+[quic-debug] Initial raw[00]=0xc3
+[quic-debug] Initial raw[01]=0x00
+[quic-debug] Initial raw[02]=0x00
+[quic-debug] Initial raw[03]=0x00
+[quic-debug] Initial raw[04]=0x01
+[quic-debug] Initial raw[05]=0x14
+[quic-debug] Initial raw[06]=0x93
+[quic-debug] Initial raw[07]=0x4b
+[quic-debug] Initial raw[08]=0x54
+[quic-debug] Initial raw[09]=0xc0
+[quic-debug] Initial raw[10]=0xec
+[quic-debug] Initial raw[11]=0xce
+[quic-debug] Initial raw[12]=0x8c
+[quic-debug] Initial raw[13]=0x93
+[quic-debug] Initial raw[14]=0xde
+[quic-debug] Initial raw[15]=0x74
+[quic-debug] Initial raw[16]=0xe6
+[quic-debug] Initial raw[17]=0x3b
+[quic-debug] Initial raw[18]=0x94
+[quic-debug] Initial raw[19]=0x2b
+[quic-debug] Initial raw[20]=0x69
+[quic-debug] Initial raw[21]=0x2c
+[quic-debug] Initial raw[22]=0x11
+[quic-debug] Initial raw[23]=0x42
+[quic-debug] Initial raw[24]=0x05
+[quic-debug] Initial raw[25]=0x7c
+[quic-debug] Initial raw[26]=0x14
+[quic-debug] Initial raw[27]=0x00
+[quic-debug] Initial raw[28]=0x00
+[quic-debug] Initial raw[29]=0x00
+[quic-debug] Initial raw[30]=0x00
+[quic-debug] Initial raw[31]=0x00
+[quic-debug] Initial raw[32]=0x00
+[quic-debug] Initial raw[33]=0x00
+[quic-debug] Initial raw[34]=0x01
+[quic-debug] Initial raw[35]=0x00
+[quic-debug] Initial raw[36]=0xc9
+[quic-debug] Initial raw[37]=0xf3
+[quic-debug] Initial raw[38]=0x02
+[quic-debug] Initial raw[39]=0xe4
+[quic-debug] Initial raw[40]=0x02
+[quic-debug] Initial raw[41]=0xb3
+[quic-debug] Initial raw[42]=0x7c
+[quic-debug] Initial raw[43]=0xb1
+[quic-debug] Initial raw[44]=0x03
+[quic-debug] Initial raw[45]=0xb7
+[quic-debug] Initial raw[46]=0x2a
+[quic-debug] Initial raw[47]=0x00
+[quic-debug] Initial raw[48]=0x40
+[quic-debug] Initial raw[49]=0x74
+[quic-debug] Initial raw[50]=0x9f
+[quic-debug] Initial raw[51]=0x89
+[quic-debug] Initial raw[52]=0xc6
+[quic-debug] Initial raw[53]=0x65
+[quic-debug] Initial raw[54]=0x40
+[quic-debug] Initial raw[55]=0xc7
+[quic-debug] Initial raw[56]=0x2c
+[quic-debug] Initial raw[57]=0x0f
+[quic-debug] Initial raw[58]=0x25
+[quic-debug] Initial raw[59]=0x57
+[quic-debug] Initial raw[60]=0x8f
+[quic-debug] Initial raw[61]=0x6e
+[quic-debug] Initial raw[62]=0x62
+[quic-debug] Initial raw[63]=0xe3
+[quic-debug] Initial pre-Length pos=48 byte=0x40
+[quic-debug] Initial header fields dcid_len=20 scid_len=20 packet_length_varint=116 pn_offset=50
+[quic-debug] Initial packet AES-GCM decrypt success dcid_len=20 scid_len=20
+[quic-debug] captured server SCID from cleartext long header
+[quic-debug] server_scid=000000000000000100c9f302e402b37cb103b72a
+[quic-debug] gateway UDP packet captured len=518 src=c0a8fa0a dst=c0a8fa46 src_port=443 dst_port=57307 first=0xe5
+[quic-debug] attempting Initial parse len=518 header=0xe5
+[quic-debug] Initial raw prefix:
+[quic-debug] Initial raw[00]=0xe5
+[quic-debug] Initial raw[01]=0x00
+[quic-debug] Initial raw[02]=0x00
+[quic-debug] Initial raw[03]=0x00
+[quic-debug] Initial raw[04]=0x01
+[quic-debug] Initial raw[05]=0x14
+[quic-debug] Initial raw[06]=0x93
+[quic-debug] Initial raw[07]=0x4b
+[quic-debug] Initial raw[08]=0x54
+[quic-debug] Initial raw[09]=0xc0
+[quic-debug] Initial raw[10]=0xec
+[quic-debug] Initial raw[11]=0xce
+[quic-debug] Initial raw[12]=0x8c
+[quic-debug] Initial raw[13]=0x93
+[quic-debug] Initial raw[14]=0xde
+[quic-debug] Initial raw[15]=0x74
+[quic-debug] Initial raw[16]=0xe6
+[quic-debug] Initial raw[17]=0x3b
+[quic-debug] Initial raw[18]=0x94
+[quic-debug] Initial raw[19]=0x2b
+[quic-debug] Initial raw[20]=0x69
+[quic-debug] Initial raw[21]=0x2c
+[quic-debug] Initial raw[22]=0x11
+[quic-debug] Initial raw[23]=0x42
+[quic-debug] Initial raw[24]=0x05
+[quic-debug] Initial raw[25]=0x7c
+[quic-debug] Initial raw[26]=0x14
+[quic-debug] Initial raw[27]=0x00
+[quic-debug] Initial raw[28]=0x00
+[quic-debug] Initial raw[29]=0x00
+[quic-debug] Initial raw[30]=0x00
+[quic-debug] Initial raw[31]=0x00
+[quic-debug] Initial raw[32]=0x00
+[quic-debug] Initial raw[33]=0x00
+[quic-debug] Initial raw[34]=0x01
+[quic-debug] Initial raw[35]=0x00
+[quic-debug] Initial raw[36]=0xc9
+[quic-debug] Initial raw[37]=0xf3
+[quic-debug] Initial raw[38]=0x02
+[quic-debug] Initial raw[39]=0xe4
+[quic-debug] Initial raw[40]=0x02
+[quic-debug] Initial raw[41]=0xb3
+[quic-debug] Initial raw[42]=0x7c
+[quic-debug] Initial raw[43]=0xb1
+[quic-debug] Initial raw[44]=0x03
+[quic-debug] Initial raw[45]=0xb7
+[quic-debug] Initial raw[46]=0x2a
+[quic-debug] Initial raw[47]=0x41
+[quic-debug] Initial raw[48]=0xd5
+[quic-debug] Initial raw[49]=0xf0
+[quic-debug] Initial raw[50]=0xff
+[quic-debug] Initial raw[51]=0x7f
+[quic-debug] Initial raw[52]=0x72
+[quic-debug] Initial raw[53]=0x3d
+[quic-debug] Initial raw[54]=0x9b
+[quic-debug] Initial raw[55]=0x3e
+[quic-debug] Initial raw[56]=0x92
+[quic-debug] Initial raw[57]=0x2d
+[quic-debug] Initial raw[58]=0x3b
+[quic-debug] Initial raw[59]=0xe3
+[quic-debug] Initial raw[60]=0xe7
+[quic-debug] Initial raw[61]=0xda
+[quic-debug] Initial raw[62]=0x6f
+[quic-debug] Initial raw[63]=0x99
+[quic-debug] captured server SCID from cleartext long header
+[quic-debug] server_scid=000000000000000100c9f302e402b37cb103b72a
+[quic-debug] gateway UDP packet captured len=1200 src=c0a8fa46 dst=c0a8fa0a src_port=57307 dst_port=443 first=0xc0
+[quic-debug] attempting Initial parse len=1200 header=0xc0
+[quic-debug] Initial raw prefix:
+[quic-debug] Initial raw[00]=0xc0
+[quic-debug] Initial raw[01]=0x00
+[quic-debug] Initial raw[02]=0x00
+[quic-debug] Initial raw[03]=0x00
+[quic-debug] Initial raw[04]=0x01
+[quic-debug] Initial raw[05]=0x14
+[quic-debug] Initial raw[06]=0x00
+[quic-debug] Initial raw[07]=0x00
+[quic-debug] Initial raw[08]=0x00
+[quic-debug] Initial raw[09]=0x00
+[quic-debug] Initial raw[10]=0x00
+[quic-debug] Initial raw[11]=0x00
+[quic-debug] Initial raw[12]=0x00
+[quic-debug] Initial raw[13]=0x01
+[quic-debug] Initial raw[14]=0x00
+[quic-debug] Initial raw[15]=0xc9
+[quic-debug] Initial raw[16]=0xf3
+[quic-debug] Initial raw[17]=0x02
+[quic-debug] Initial raw[18]=0xe4
+[quic-debug] Initial raw[19]=0x02
+[quic-debug] Initial raw[20]=0xb3
+[quic-debug] Initial raw[21]=0x7c
+[quic-debug] Initial raw[22]=0xb1
+[quic-debug] Initial raw[23]=0x03
+[quic-debug] Initial raw[24]=0xb7
+[quic-debug] Initial raw[25]=0x2a
+[quic-debug] Initial raw[26]=0x14
+[quic-debug] Initial raw[27]=0x93
+[quic-debug] Initial raw[28]=0x4b
+[quic-debug] Initial raw[29]=0x54
+[quic-debug] Initial raw[30]=0xc0
+[quic-debug] Initial raw[31]=0xec
+[quic-debug] Initial raw[32]=0xce
+[quic-debug] Initial raw[33]=0x8c
+[quic-debug] Initial raw[34]=0x93
+[quic-debug] Initial raw[35]=0xde
+[quic-debug] Initial raw[36]=0x74
+[quic-debug] Initial raw[37]=0xe6
+[quic-debug] Initial raw[38]=0x3b
+[quic-debug] Initial raw[39]=0x94
+[quic-debug] Initial raw[40]=0x2b
+[quic-debug] Initial raw[41]=0x69
+[quic-debug] Initial raw[42]=0x2c
+[quic-debug] Initial raw[43]=0x11
+[quic-debug] Initial raw[44]=0x42
+[quic-debug] Initial raw[45]=0x05
+[quic-debug] Initial raw[46]=0x7c
+[quic-debug] Initial raw[47]=0x00
+[quic-debug] Initial raw[48]=0x40
+[quic-debug] Initial raw[49]=0x16
+[quic-debug] Initial raw[50]=0x49
+[quic-debug] Initial raw[51]=0x41
+[quic-debug] Initial raw[52]=0xc8
+[quic-debug] Initial raw[53]=0x3c
+[quic-debug] Initial raw[54]=0xc9
+[quic-debug] Initial raw[55]=0x16
+[quic-debug] Initial raw[56]=0x96
+[quic-debug] Initial raw[57]=0xe3
+[quic-debug] Initial raw[58]=0x79
+[quic-debug] Initial raw[59]=0x7a
+[quic-debug] Initial raw[60]=0x94
+[quic-debug] Initial raw[61]=0x94
+[quic-debug] Initial raw[62]=0x07
+[quic-debug] Initial raw[63]=0x44
+[quic-debug] Initial pre-Length pos=48 byte=0x40
+[quic-debug] Initial header fields dcid_len=20 scid_len=20 packet_length_varint=22 pn_offset=50
+[quic-debug] Initial packet AES-GCM decrypt failed dcid_len=20 scid_len=20
+[quic-debug] captured client Initial DCID/SCID from cleartext header
+[quic-debug] initial_dcid=000000000000000100c9f302e402b37cb103b72a
+[quic-debug] client_scid=934b54c0ecce8c93de74e63b942b692c1142057c
+[quic-debug] gateway UDP packet captured len=62 src=c0a8fa46 dst=c0a8fa0a src_port=57307 dst_port=443 first=0x41
+[quic-debug] gateway UDP packet captured len=44 src=c0a8fa46 dst=c0a8fa0a src_port=57307 dst_port=443 first=0x43
+[quic-debug] gateway UDP packet captured len=44 src=c0a8fa46 dst=c0a8fa0a src_port=57307 dst_port=443 first=0x5e
+[quic-debug] gateway UDP packet captured len=113 src=c0a8fa46 dst=c0a8fa0a src_port=57307 dst_port=443 first=0x5c
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] received key datagram label=CLIENT_TRAFFIC_SECRET_0 client_random=7e7c2245 secret_len=32
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=20 packet_len=62
+[quic-debug] 1-RTT raw DCID:
+[quic-debug] 1-RTT DCID[00]=0x00
+[quic-debug] 1-RTT DCID[01]=0x00
+[quic-debug] 1-RTT DCID[02]=0x00
+[quic-debug] 1-RTT DCID[03]=0x00
+[quic-debug] 1-RTT DCID[04]=0x00
+[quic-debug] 1-RTT DCID[05]=0x00
+[quic-debug] 1-RTT DCID[06]=0x00
+[quic-debug] 1-RTT DCID[07]=0x01
+[quic-debug] 1-RTT DCID[08]=0x00
+[quic-debug] 1-RTT DCID[09]=0xc9
+[quic-debug] 1-RTT DCID[10]=0xf3
+[quic-debug] 1-RTT DCID[11]=0x02
+[quic-debug] 1-RTT DCID[12]=0xe4
+[quic-debug] 1-RTT DCID[13]=0x02
+[quic-debug] 1-RTT DCID[14]=0xb3
+[quic-debug] 1-RTT DCID[15]=0x7c
+[quic-debug] 1-RTT DCID[16]=0xb1
+[quic-debug] 1-RTT DCID[17]=0x03
+[quic-debug] 1-RTT DCID[18]=0xb7
+[quic-debug] 1-RTT DCID[19]=0x2a
+[quic-debug] 1-RTT header aid pn_offset=21 cid_len=20 pn_len_hint=2 first_cipher=0x41
+[quic-debug] 1-RTT crypto candidates: secret_len=32 aes_gcm=aes-128-gcm
+[quic-debug] 1-RTT AES-GCM decrypt success direction=client->server pn=0 plaintext_len=24
+[quic-debug] parsing plaintext QUIC frames len=24
+[quic-debug] frame=STREAM stream_id=2 offset=0 len=19
+[quic-debug] HTTP/3 stream payload stream_id=2 len=19
+[quic-debug] HTTP/3 frame stream_id=2 type=0x0 len=4
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=20 packet_len=44
+[quic-debug] 1-RTT raw DCID:
+[quic-debug] 1-RTT DCID[00]=0x00
+[quic-debug] 1-RTT DCID[01]=0x00
+[quic-debug] 1-RTT DCID[02]=0x00
+[quic-debug] 1-RTT DCID[03]=0x00
+[quic-debug] 1-RTT DCID[04]=0x00
+[quic-debug] 1-RTT DCID[05]=0x00
+[quic-debug] 1-RTT DCID[06]=0x00
+[quic-debug] 1-RTT DCID[07]=0x01
+[quic-debug] 1-RTT DCID[08]=0x00
+[quic-debug] 1-RTT DCID[09]=0xc9
+[quic-debug] 1-RTT DCID[10]=0xf3
+[quic-debug] 1-RTT DCID[11]=0x02
+[quic-debug] 1-RTT DCID[12]=0xe4
+[quic-debug] 1-RTT DCID[13]=0x02
+[quic-debug] 1-RTT DCID[14]=0xb3
+[quic-debug] 1-RTT DCID[15]=0x7c
+[quic-debug] 1-RTT DCID[16]=0xb1
+[quic-debug] 1-RTT DCID[17]=0x03
+[quic-debug] 1-RTT DCID[18]=0xb7
+[quic-debug] 1-RTT DCID[19]=0x2a
+[quic-debug] 1-RTT header aid pn_offset=21 cid_len=20 pn_len_hint=4 first_cipher=0x43
+[quic-debug] 1-RTT crypto candidates: secret_len=32 aes_gcm=aes-128-gcm
+[quic-debug] 1-RTT AES-GCM decrypt success direction=client->server pn=0 plaintext_len=6
+[quic-debug] parsing plaintext QUIC frames len=6
+[quic-debug] frame=STREAM stream_id=6 offset=0 len=1
+[quic-debug] HTTP/3 stream payload stream_id=6 len=1
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=20 packet_len=44
+[quic-debug] 1-RTT raw DCID:
+[quic-debug] 1-RTT DCID[00]=0x00
+[quic-debug] 1-RTT DCID[01]=0x00
+[quic-debug] 1-RTT DCID[02]=0x00
+[quic-debug] 1-RTT DCID[03]=0x00
+[quic-debug] 1-RTT DCID[04]=0x00
+[quic-debug] 1-RTT DCID[05]=0x00
+[quic-debug] 1-RTT DCID[06]=0x00
+[quic-debug] 1-RTT DCID[07]=0x01
+[quic-debug] 1-RTT DCID[08]=0x00
+[quic-debug] 1-RTT DCID[09]=0xc9
+[quic-debug] 1-RTT DCID[10]=0xf3
+[quic-debug] 1-RTT DCID[11]=0x02
+[quic-debug] 1-RTT DCID[12]=0xe4
+[quic-debug] 1-RTT DCID[13]=0x02
+[quic-debug] 1-RTT DCID[14]=0xb3
+[quic-debug] 1-RTT DCID[15]=0x7c
+[quic-debug] 1-RTT DCID[16]=0xb1
+[quic-debug] 1-RTT DCID[17]=0x03
+[quic-debug] 1-RTT DCID[18]=0xb7
+[quic-debug] 1-RTT DCID[19]=0x2a
+[quic-debug] 1-RTT header aid pn_offset=21 cid_len=20 pn_len_hint=3 first_cipher=0x5e
+[quic-debug] 1-RTT crypto candidates: secret_len=32 aes_gcm=aes-128-gcm
+[quic-debug] 1-RTT AES-GCM decrypt success direction=client->server pn=0 plaintext_len=6
+[quic-debug] parsing plaintext QUIC frames len=6
+[quic-debug] frame=STREAM stream_id=10 offset=0 len=1
+[quic-debug] HTTP/3 stream payload stream_id=10 len=1
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=20 packet_len=113
+[quic-debug] 1-RTT raw DCID:
+[quic-debug] 1-RTT DCID[00]=0x00
+[quic-debug] 1-RTT DCID[01]=0x00
+[quic-debug] 1-RTT DCID[02]=0x00
+[quic-debug] 1-RTT DCID[03]=0x00
+[quic-debug] 1-RTT DCID[04]=0x00
+[quic-debug] 1-RTT DCID[05]=0x00
+[quic-debug] 1-RTT DCID[06]=0x00
+[quic-debug] 1-RTT DCID[07]=0x01
+[quic-debug] 1-RTT DCID[08]=0x00
+[quic-debug] 1-RTT DCID[09]=0xc9
+[quic-debug] 1-RTT DCID[10]=0xf3
+[quic-debug] 1-RTT DCID[11]=0x02
+[quic-debug] 1-RTT DCID[12]=0xe4
+[quic-debug] 1-RTT DCID[13]=0x02
+[quic-debug] 1-RTT DCID[14]=0xb3
+[quic-debug] 1-RTT DCID[15]=0x7c
+[quic-debug] 1-RTT DCID[16]=0xb1
+[quic-debug] 1-RTT DCID[17]=0x03
+[quic-debug] 1-RTT DCID[18]=0xb7
+[quic-debug] 1-RTT DCID[19]=0x2a
+[quic-debug] 1-RTT header aid pn_offset=21 cid_len=20 pn_len_hint=1 first_cipher=0x5c
+[quic-debug] 1-RTT crypto candidates: secret_len=32 aes_gcm=aes-128-gcm
+[quic-debug] 1-RTT AES-GCM decrypt success direction=client->server pn=0 plaintext_len=75
+[quic-debug] parsing plaintext QUIC frames len=75
+[quic-debug] frame=STREAM stream_id=0 offset=0 len=70
+[quic-debug] HTTP/3 stream payload stream_id=0 len=70
+[quic-debug] HTTP/3 frame stream_id=0 type=0x1de135f372c51d20 len=0
+[quic-debug] HTTP/3 frame stream_id=0 type=0xaa0215b603b86e5 len=18
+[quic-debug] HTTP/3 frame stream_id=0 type=0x1 len=32
+[quic-http3] :method: GET
+[quic-http3] :scheme: https
+[quic-http3] :authority: 192.168.250.10
+[quic-http3] :path: /
+[quic-http3] user-agent: curl/8.2.1-DEV
+[quic-http3] accept: */*
+[quic] key CLIENT_TRAFFIC_SECRET_0 client_random=7e7c2245 dcid=934b54c0ecce8c93de74e63b942b692c1142057c
+[quic-debug] gateway UDP packet captured len=608 src=c0a8fa0a dst=c0a8fa46 src_port=443 dst_port=57307 first=0x40
+[quic-debug] session matched by 5-tuple direction=server->client
+[quic-debug] 1-RTT decrypt attempt direction=server->client dcid_len=20 packet_len=608
+[quic-debug] 1-RTT raw DCID:
+[quic-debug] 1-RTT DCID[00]=0x93
+[quic-debug] 1-RTT DCID[01]=0x4b
+[quic-debug] 1-RTT DCID[02]=0x54
+[quic-debug] 1-RTT DCID[03]=0xc0
+[quic-debug] 1-RTT DCID[04]=0xec
+[quic-debug] 1-RTT DCID[05]=0xce
+[quic-debug] 1-RTT DCID[06]=0x8c
+[quic-debug] 1-RTT DCID[07]=0x93
+[quic-debug] 1-RTT DCID[08]=0xde
+[quic-debug] 1-RTT DCID[09]=0x74
+[quic-debug] 1-RTT DCID[10]=0xe6
+[quic-debug] 1-RTT DCID[11]=0x3b
+[quic-debug] 1-RTT DCID[12]=0x94
+[quic-debug] 1-RTT DCID[13]=0x2b
+[quic-debug] 1-RTT DCID[14]=0x69
+[quic-debug] 1-RTT DCID[15]=0x2c
+[quic-debug] 1-RTT DCID[16]=0x11
+[quic-debug] 1-RTT DCID[17]=0x42
+[quic-debug] 1-RTT DCID[18]=0x05
+[quic-debug] 1-RTT DCID[19]=0x7c
+[quic-debug] 1-RTT header aid pn_offset=21 cid_len=20 pn_len_hint=1 first_cipher=0x40
+[quic-debug] 1-RTT crypto candidates: secret_len=32 aes_gcm=aes-128-gcm
+[quic-debug] 1-RTT AES-GCM decrypt success direction=server->client pn=0 plaintext_len=570
+[quic-debug] parsing plaintext QUIC frames len=570
+[quic-debug] frame=CRYPTO offset=0 len=249
+[quic-debug] frame=CRYPTO offset=249 len=249
+[quic-debug] frame=unknown type=0x1e
+[quic-debug] gateway UDP packet captured len=43 src=c0a8fa46 dst=c0a8fa0a src_port=57307 dst_port=443 first=0x5d
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=20 packet_len=43
+[quic-debug] 1-RTT raw DCID:
+[quic-debug] 1-RTT DCID[00]=0x00
+[quic-debug] 1-RTT DCID[01]=0x00
+[quic-debug] 1-RTT DCID[02]=0x00
+[quic-debug] 1-RTT DCID[03]=0x00
+[quic-debug] 1-RTT DCID[04]=0x00
+[quic-debug] 1-RTT DCID[05]=0x00
+[quic-debug] 1-RTT DCID[06]=0x00
+[quic-debug] 1-RTT DCID[07]=0x01
+[quic-debug] 1-RTT DCID[08]=0x00
+[quic-debug] 1-RTT DCID[09]=0xc9
+[quic-debug] 1-RTT DCID[10]=0xf3
+[quic-debug] 1-RTT DCID[11]=0x02
+[quic-debug] 1-RTT DCID[12]=0xe4
+[quic-debug] 1-RTT DCID[13]=0x02
+[quic-debug] 1-RTT DCID[14]=0xb3
+[quic-debug] 1-RTT DCID[15]=0x7c
+[quic-debug] 1-RTT DCID[16]=0xb1
+[quic-debug] 1-RTT DCID[17]=0x03
+[quic-debug] 1-RTT DCID[18]=0xb7
+[quic-debug] 1-RTT DCID[19]=0x2a
+[quic-debug] 1-RTT header aid pn_offset=21 cid_len=20 pn_len_hint=2 first_cipher=0x5d
+[quic-debug] 1-RTT crypto candidates: secret_len=32 aes_gcm=aes-128-gcm
+[quic-debug] 1-RTT AES-GCM decrypt success direction=client->server pn=0 plaintext_len=5
+[quic-debug] parsing plaintext QUIC frames len=5
+[quic-debug] frame=unknown type=0x2
+[quic-debug] gateway UDP packet captured len=43 src=c0a8fa0a dst=c0a8fa46 src_port=443 dst_port=57307 first=0x4d
+[quic-debug] gateway UDP packet captured len=43 src=c0a8fa0a dst=c0a8fa46 src_port=443 dst_port=57307 first=0x5e
+[quic-debug] session matched by 5-tuple direction=server->client
+[quic-debug] 1-RTT decrypt attempt direction=server->client dcid_len=20 packet_len=43
+[quic-debug] 1-RTT raw DCID:
+[quic-debug] 1-RTT DCID[00]=0x93
+[quic-debug] 1-RTT DCID[01]=0x4b
+[quic-debug] 1-RTT DCID[02]=0x54
+[quic-debug] 1-RTT DCID[03]=0xc0
+[quic-debug] 1-RTT DCID[04]=0xec
+[quic-debug] 1-RTT DCID[05]=0xce
+[quic-debug] 1-RTT DCID[06]=0x8c
+[quic-debug] 1-RTT DCID[07]=0x93
+[quic-debug] 1-RTT DCID[08]=0xde
+[quic-debug] 1-RTT DCID[09]=0x74
+[quic-debug] 1-RTT DCID[10]=0xe6
+[quic-debug] 1-RTT DCID[11]=0x3b
+[quic-debug] 1-RTT DCID[12]=0x94
+[quic-debug] 1-RTT DCID[13]=0x2b
+[quic-debug] 1-RTT DCID[14]=0x69
+[quic-debug] 1-RTT DCID[15]=0x2c
+[quic-debug] 1-RTT DCID[16]=0x11
+[quic-debug] 1-RTT DCID[17]=0x42
+[quic-debug] 1-RTT DCID[18]=0x05
+[quic-debug] 1-RTT DCID[19]=0x7c
+[quic-debug] 1-RTT header aid pn_offset=21 cid_len=20 pn_len_hint=2 first_cipher=0x4d
+[quic-debug] 1-RTT crypto candidates: secret_len=32 aes_gcm=aes-128-gcm
+[quic-debug] 1-RTT AES-GCM decrypt success direction=server->client pn=0 plaintext_len=5
+[quic-debug] parsing plaintext QUIC frames len=5
+[quic-debug] frame=unknown type=0x2
+[quic-debug] session matched by 5-tuple direction=server->client
+[quic-debug] 1-RTT decrypt attempt direction=server->client dcid_len=20 packet_len=43
+[quic-debug] 1-RTT raw DCID:
+[quic-debug] 1-RTT DCID[00]=0x93
+[quic-debug] 1-RTT DCID[01]=0x4b
+[quic-debug] 1-RTT DCID[02]=0x54
+[quic-debug] 1-RTT DCID[03]=0xc0
+[quic-debug] 1-RTT DCID[04]=0xec
+[quic-debug] 1-RTT DCID[05]=0xce
+[quic-debug] 1-RTT DCID[06]=0x8c
+[quic-debug] 1-RTT DCID[07]=0x93
+[quic-debug] 1-RTT DCID[08]=0xde
+[quic-debug] 1-RTT DCID[09]=0x74
+[quic-debug] 1-RTT DCID[10]=0xe6
+[quic-debug] 1-RTT DCID[11]=0x3b
+[quic-debug] 1-RTT DCID[12]=0x94
+[quic-debug] 1-RTT DCID[13]=0x2b
+[quic-debug] 1-RTT DCID[14]=0x69
+[quic-debug] 1-RTT DCID[15]=0x2c
+[quic-debug] 1-RTT DCID[16]=0x11
+[quic-debug] 1-RTT DCID[17]=0x42
+[quic-debug] 1-RTT DCID[18]=0x05
+[quic-debug] 1-RTT DCID[19]=0x7c
+[quic-debug] 1-RTT header aid pn_offset=21 cid_len=20 pn_len_hint=3 first_cipher=0x5e
+[quic-debug] 1-RTT crypto candidates: secret_len=32 aes_gcm=aes-128-gcm
+[quic-debug] 1-RTT AES-GCM decrypt success direction=server->client pn=0 plaintext_len=5
+[quic-debug] parsing plaintext QUIC frames len=5
+[quic-debug] frame=unknown type=0x2
+[quic-debug] gateway UDP packet captured len=273 src=c0a8fa0a dst=c0a8fa46 src_port=443 dst_port=57307 first=0x4b
+[quic-debug] session matched by 5-tuple direction=server->client
+[quic-debug] 1-RTT decrypt attempt direction=server->client dcid_len=20 packet_len=273
+[quic-debug] 1-RTT raw DCID:
+[quic-debug] 1-RTT DCID[00]=0x93
+[quic-debug] 1-RTT DCID[01]=0x4b
+[quic-debug] 1-RTT DCID[02]=0x54
+[quic-debug] 1-RTT DCID[03]=0xc0
+[quic-debug] 1-RTT DCID[04]=0xec
+[quic-debug] 1-RTT DCID[05]=0xce
+[quic-debug] 1-RTT DCID[06]=0x8c
+[quic-debug] 1-RTT DCID[07]=0x93
+[quic-debug] 1-RTT DCID[08]=0xde
+[quic-debug] 1-RTT DCID[09]=0x74
+[quic-debug] 1-RTT DCID[10]=0xe6
+[quic-debug] 1-RTT DCID[11]=0x3b
+[quic-debug] 1-RTT DCID[12]=0x94
+[quic-debug] 1-RTT DCID[13]=0x2b
+[quic-debug] 1-RTT DCID[14]=0x69
+[quic-debug] 1-RTT DCID[15]=0x2c
+[quic-debug] 1-RTT DCID[16]=0x11
+[quic-debug] 1-RTT DCID[17]=0x42
+[quic-debug] 1-RTT DCID[18]=0x05
+[quic-debug] 1-RTT DCID[19]=0x7c
+[quic-debug] 1-RTT header aid pn_offset=21 cid_len=20 pn_len_hint=4 first_cipher=0x4b
+[quic-debug] 1-RTT crypto candidates: secret_len=32 aes_gcm=aes-128-gcm
+[quic-debug] 1-RTT AES-GCM decrypt success direction=server->client pn=0 plaintext_len=235
+[quic-debug] parsing plaintext QUIC frames len=235
+[quic-debug] frame=STREAM stream_id=0 offset=0 len=225
+[quic-debug] HTTP/3 stream payload stream_id=0 len=225
+[quic-debug] HTTP/3 frame stream_id=0 type=0x1 len=175
+[quic-http3] :status: 200
+[quic-http3] server: nginx/1.28.3 (Ubuntu)
+[quic-http3] date: Wed, 02 Dec 2026 01:09:27 GMT
+[quic-http3] content-type: text/html
+[quic-http3] content-length: 45
+[quic-http3] last-modified: Sat, 21 Nov 2026 18:15:26 GMT
+[quic-http3] etag: "6b01dfbe-2d"
+[quic-http3] accept-ranges: bytes
+[quic-http3] alt-svc: h3=":443"; ma=86400
+[quic-http3] x-xss-protection: 1; mode=block
+[quic-debug] HTTP/3 frame stream_id=0 type=0x0 len=45
+[quic-debug] frame=STREAM stream_id=0 offset=225 len=0
+[quic-debug] HTTP/3 stream payload stream_id=0 len=0
+[quic-debug] gateway UDP packet captured len=43 src=c0a8fa46 dst=c0a8fa0a src_port=57307 dst_port=443 first=0x56
+[quic-debug] gateway UDP packet captured len=42 src=c0a8fa46 dst=c0a8fa0a src_port=57307 dst_port=443 first=0x51
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=20 packet_len=43
+[quic-debug] 1-RTT raw DCID:
+[quic-debug] 1-RTT DCID[00]=0x00
+[quic-debug] 1-RTT DCID[01]=0x00
+[quic-debug] 1-RTT DCID[02]=0x00
+[quic-debug] 1-RTT DCID[03]=0x00
+[quic-debug] 1-RTT DCID[04]=0x00
+[quic-debug] 1-RTT DCID[05]=0x00
+[quic-debug] 1-RTT DCID[06]=0x00
+[quic-debug] 1-RTT DCID[07]=0x01
+[quic-debug] 1-RTT DCID[08]=0x00
+[quic-debug] 1-RTT DCID[09]=0xc9
+[quic-debug] 1-RTT DCID[10]=0xf3
+[quic-debug] 1-RTT DCID[11]=0x02
+[quic-debug] 1-RTT DCID[12]=0xe4
+[quic-debug] 1-RTT DCID[13]=0x02
+[quic-debug] 1-RTT DCID[14]=0xb3
+[quic-debug] 1-RTT DCID[15]=0x7c
+[quic-debug] 1-RTT DCID[16]=0xb1
+[quic-debug] 1-RTT DCID[17]=0x03
+[quic-debug] 1-RTT DCID[18]=0xb7
+[quic-debug] 1-RTT DCID[19]=0x2a
+[quic-debug] 1-RTT header aid pn_offset=21 cid_len=20 pn_len_hint=3 first_cipher=0x56
+[quic-debug] 1-RTT crypto candidates: secret_len=32 aes_gcm=aes-128-gcm
+[quic-debug] 1-RTT AES-GCM decrypt success direction=client->server pn=0 plaintext_len=5
+[quic-debug] parsing plaintext QUIC frames len=5
+[quic-debug] frame=unknown type=0x2
+[quic-debug] session matched by 5-tuple direction=client->server
+[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=20 packet_len=42
+[quic-debug] 1-RTT raw DCID:
+[quic-debug] 1-RTT DCID[00]=0x00
+[quic-debug] 1-RTT DCID[01]=0x00
+[quic-debug] 1-RTT DCID[02]=0x00
+[quic-debug] 1-RTT DCID[03]=0x00
+[quic-debug] 1-RTT DCID[04]=0x00
+[quic-debug] 1-RTT DCID[05]=0x00
+[quic-debug] 1-RTT DCID[06]=0x00
+[quic-debug] 1-RTT DCID[07]=0x01
+[quic-debug] 1-RTT DCID[08]=0x00
+[quic-debug] 1-RTT DCID[09]=0xc9
+[quic-debug] 1-RTT DCID[10]=0xf3
+[quic-debug] 1-RTT DCID[11]=0x02
+[quic-debug] 1-RTT DCID[12]=0xe4
+[quic-debug] 1-RTT DCID[13]=0x02
+[quic-debug] 1-RTT DCID[14]=0xb3
+[quic-debug] 1-RTT DCID[15]=0x7c
+[quic-debug] 1-RTT DCID[16]=0xb1
+[quic-debug] 1-RTT DCID[17]=0x03
+[quic-debug] 1-RTT DCID[18]=0xb7
+[quic-debug] 1-RTT DCID[19]=0x2a
+[quic-debug] 1-RTT header aid pn_offset=21 cid_len=20 pn_len_hint=2 first_cipher=0x51
+[quic-debug] 1-RTT crypto candidates: secret_len=32 aes_gcm=aes-128-gcm
+[quic-debug] 1-RTT AES-GCM decrypt success direction=client->server pn=0 plaintext_len=4
+[quic-debug] parsing plaintext QUIC frames len=4
+[quic-debug] frame=unknown type=0x1d
+[quic-debug] gateway UDP packet captured len=41 src=c0a8fa0a dst=c0a8fa46 src_port=443 dst_port=57307 first=0x47
+[quic-debug] session matched by 5-tuple direction=server->client
+[quic-debug] 1-RTT decrypt attempt direction=server->client dcid_len=20 packet_len=41
+[quic-debug] 1-RTT raw DCID:
+[quic-debug] 1-RTT DCID[00]=0x93
+[quic-debug] 1-RTT DCID[01]=0x4b
+[quic-debug] 1-RTT DCID[02]=0x54
+[quic-debug] 1-RTT DCID[03]=0xc0
+[quic-debug] 1-RTT DCID[04]=0xec
+[quic-debug] 1-RTT DCID[05]=0xce
+[quic-debug] 1-RTT DCID[06]=0x8c
+[quic-debug] 1-RTT DCID[07]=0x93
+[quic-debug] 1-RTT DCID[08]=0xde
+[quic-debug] 1-RTT DCID[09]=0x74
+[quic-debug] 1-RTT DCID[10]=0xe6
+[quic-debug] 1-RTT DCID[11]=0x3b
+[quic-debug] 1-RTT DCID[12]=0x94
+[quic-debug] 1-RTT DCID[13]=0x2b
+[quic-debug] 1-RTT DCID[14]=0x69
+[quic-debug] 1-RTT DCID[15]=0x2c
+[quic-debug] 1-RTT DCID[16]=0x11
+[quic-debug] 1-RTT DCID[17]=0x42
+[quic-debug] 1-RTT DCID[18]=0x05
+[quic-debug] 1-RTT DCID[19]=0x7c
+[quic-debug] 1-RTT header aid pn_offset=21 cid_len=20 pn_len_hint=4 first_cipher=0x47
+[quic-debug] 1-RTT crypto candidates: secret_len=32 aes_gcm=aes-128-gcm
+[quic-debug] 1-RTT AES-GCM decrypt success direction=server->client pn=0 plaintext_len=3
+[quic-debug] parsing plaintext QUIC frames len=3
+[quic-debug] frame=unknown type=0x12
 flow:
-  id: 192.168.250.10:41848->192.168.250.20:80/TCP
-  event: TCP FIN/RST received
-  packet_count: 4
-  total_bytes: 456
-  tcp_flags: 0x0000001b
-  first_20_bytes: [ 47 45 54 20 2f 20 48 54 54 50 2f 31 2e 30 0d 0a 48 6f 73 74 ]
-  last_seen_tsc: 66067136190648
-  last_tsc: 66067136190648
-[quic-debug] gateway UDP packet captured len=273 src=c0a8fa0a dst=c0a8fa01 src_port=443 dst_port=35364 first=0x4b
-[quic-debug] gateway UDP packet captured len=43 src=c0a8fa01 dst=c0a8fa0a src_port=35364 dst_port=443 first=0x51
-[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=43
-[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x51 dcid_len=16 pn_len=4 truncated_pn=351531963
-[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=43
-[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x51 dcid_len=16 pn_len=4 truncated_pn=351531963
-[quic-debug] gateway UDP packet captured len=42 src=c0a8fa01 dst=c0a8fa0a src_port=35364 dst_port=443 first=0x4f
-[quic-debug] gateway UDP packet captured len=41 src=c0a8fa0a dst=c0a8fa01 src_port=443 dst_port=35364 first=0x44
-[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=43
-[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x51 dcid_len=16 pn_len=4 truncated_pn=351531963
-[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=42
-[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x4f dcid_len=16 pn_len=4 truncated_pn=999194167
-[quic-debug] discarding pending packet after 3 decrypt attempts len=43
-[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=42
-[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x4f dcid_len=16 pn_len=4 truncated_pn=999194167
-[quic-debug] 1-RTT decrypt attempt direction=client->server dcid_len=16 packet_len=42
-[quic-debug] 1-RTT AES-GCM decrypt failed direction=client->server header=0x4f dcid_len=16 pn_len=4 truncated_pn=999194167
-[quic-debug] discarding pending packet after 3 decrypt attempts len=42
-flow:
-  id: 192.168.250.1:35364->192.168.250.10:443/UDP
+  id: 192.168.250.70:57307->192.168.250.10:443/UDP
   event: idle_2s_gc
   packet_count: 9
   total_bytes: 3169
   tcp_flags: 0x00000000
-  first_20_bytes: [ ce 00 00 00 01 10 74 fc 8c d9 d4 f1 06 6f 1a 9d ae be ac 20 ]
+  first_20_bytes: [ c8 00 00 00 01 10 9c 1d cb 6c 19 0f 25 8a a1 39 b5 2c a6 26 ]
   quic_pairs_seen:
-    - source: 65 56 0c 6e 9b 4f 3c 44 ba 14 13 c2 2b 76 81 3d ed 8e d9 e9
-      destination: 74 fc 8c d9 d4 f1 06 6f 1a 9d ae be ac 20 ca 7f
+    - source: 93 4b 54 c0 ec ce 8c 93 de 74 e6 3b 94 2b 69 2c 11 42 05 7c
+      destination: 9c 1d cb 6c 19 0f 25 8a a1 39 b5 2c a6 26 73 83
       packets: 1
-    - source: 65 56 0c 6e 9b 4f 3c 44 ba 14 13 c2 2b 76 81 3d ed 8e d9 e9
-      destination: 00 00 00 00 00 00 00 02 8f d5 82 cc 1d 44 37 43 a1 6f 2d e4
+    - source: 93 4b 54 c0 ec ce 8c 93 de 74 e6 3b 94 2b 69 2c 11 42 05 7c
+      destination: 00 00 00 00 00 00 00 01 00 c9 f3 02 e4 02 b3 7c b1 03 b7 2a
       packets: 1
-  last_seen_tsc: 66067137624672
-  last_tsc: 66067137624672
+  last_seen_tsc: 40546896137745
+  last_tsc: 40546896137745
 flow:
-  id: 192.168.250.10:443->192.168.250.1:35364/UDP
+  id: 192.168.250.10:443->192.168.250.70:57307/UDP
   event: idle_2s_gc
   packet_count: 7
   total_bytes: 3020
   tcp_flags: 0x00000000
-  first_20_bytes: [ ce 00 00 00 01 14 65 56 0c 6e 9b 4f 3c 44 ba 14 13 c2 2b 76 ]
+  first_20_bytes: [ c3 00 00 00 01 14 93 4b 54 c0 ec ce 8c 93 de 74 e6 3b 94 2b ]
   quic_pairs_seen:
-    - source: 00 00 00 00 00 00 00 02 8f d5 82 cc 1d 44 37 43 a1 6f 2d e4
-      destination: 65 56 0c 6e 9b 4f 3c 44 ba 14 13 c2 2b 76 81 3d ed 8e d9 e9
+    - source: 00 00 00 00 00 00 00 01 00 c9 f3 02 e4 02 b3 7c b1 03 b7 2a
+      destination: 93 4b 54 c0 ec ce 8c 93 de 74 e6 3b 94 2b 69 2c 11 42 05 7c
       packets: 2
-  last_seen_tsc: 66067137626822
-  last_tsc: 66067137626822
+  last_seen_tsc: 40546896835403
+  last_tsc: 40546896835403
 flow:
-  id: 192.168.250.1:0->192.168.250.10:0/ICMP
+  id: 192.168.250.70:0->192.168.250.10:0/ICMP
   event: idle_2s_gc
   packet_count: 1
   total_bytes: 111
   tcp_flags: 0x00000000
-  first_20_bytes: [ 03 03 72 9d 00 00 00 00 45 00 00 45 00 00 40 00 40 11 c5 4a ]
-  last_seen_tsc: 66067138437554
-  last_tsc: 66067138437554
+  first_20_bytes: [ 03 03 72 e2 00 00 00 00 45 00 00 45 00 00 40 00 40 11 c5 05 ]
+  last_seen_tsc: 40546896988443
+  last_tsc: 40546896988443
 [cleanup] removed vhost socket /tmp/vhost-user1
 [cleanup] removed vhost socket /tmp/vhost-user2
 [quic-debug] AF_UNIX key socket closed and removed: /var/lib/quic-keys/dpdk.sock
