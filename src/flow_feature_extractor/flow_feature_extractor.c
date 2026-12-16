@@ -1,5 +1,3 @@
-#define _GNU_SOURCE
-
 #include <arpa/inet.h>
 #include <errno.h>
 #include <getopt.h>
@@ -29,6 +27,8 @@
 #include <rte_tcp.h>
 #include <rte_udp.h>
 
+#include "features_m1/m1_pipeline.h"
+
 #define RX_DESC_DEFAULT 1024
 #define TX_DESC_DEFAULT 1024
 #define MBUF_CACHE_SIZE 256
@@ -46,60 +46,15 @@
 
 static volatile bool force_quit = false;
 static uint64_t last_gc_tsc = 0;
+static m1_ctx_t *m1_ctx;
 
-struct flow_key {
-    uint8_t src_ip[16];
-    uint8_t dst_ip[16];
-    uint16_t src_port;
-    uint16_t dst_port;
-    uint8_t proto;
-    uint8_t ip_version;
-    uint8_t reserved[2];
-};
-
-struct quic_conn_id_pair {
-    uint8_t src_id[20];
-    uint8_t dst_id[20];
-    uint8_t src_len;
-    uint8_t dst_len;
-    uint32_t packet_count;
-};
-
-struct flow_features {
-    struct flow_key key;
-    uint32_t pkt_count;
-    uint32_t total_bytes;
-    uint32_t cumulative_tcp_flags;
-    uint16_t pkt_sizes[16];
-    uint64_t inter_arrival_tsc[16];
-    uint64_t last_tsc;
-    uint64_t last_seen_tsc;
-    uint8_t first_20_bytes[FLOW_SAMPLE_BYTES];
-    uint8_t first_20_len;
-    uint8_t first_20_reported;
-    uint8_t inference_state;
-    uint8_t is_quic;
-    uint8_t quic_src_id[20];
-    uint8_t quic_dst_id[20];
-    uint8_t quic_src_len;
-    uint8_t quic_dst_len;
-    struct quic_conn_id_pair quic_pairs[8];
-    uint8_t quic_pair_count;
-    bool active;
-} __rte_cache_aligned;
-
-/* Keep a DPDK-backed lookup table so flow keys map directly to their metadata entries. */
-static struct rte_hash *flow_hash;
-static struct flow_features flow_table[MAX_FLOWS];
-
-/* Return the idle timeout in TSC ticks so we can expire stale flows after 2s. */
+#if 0
 static uint64_t flow_idle_ticks(void)
 {
     return FLOW_IDLE_TIMEOUT_TICKS * rte_get_tsc_hz();
 }
 
-/* Create the DPDK hash table used to find flow metadata by the 5-tuple key. */
-static int
+static int __attribute__((unused))
 create_flow_hash(void)
 {
     struct rte_hash_parameters params = {
@@ -121,7 +76,6 @@ create_flow_hash(void)
     return 0;
 }
 
-/* Return the flow metadata for an existing key or create a new hash entry for it. */
 static struct flow_features *
 lookup_or_create_flow(const struct flow_key *key)
 {
@@ -145,8 +99,8 @@ lookup_or_create_flow(const struct flow_key *key)
 
     return NULL;
 }
+#endif /* legacy prototype table helpers */
 
-/* Remove the socket files created for the vhost-user ports so a clean shutdown does not leave stale sockets behind. */
 static void
 cleanup_vhost_sockets(void)
 {
@@ -160,7 +114,6 @@ cleanup_vhost_sockets(void)
     }
 }
 
-/* Handle Ctrl-C so the app can stop cleanly without leaving the bridge running. */
 static void
 sigint_handler(int signo)
 {
@@ -168,212 +121,7 @@ sigint_handler(int signo)
     force_quit = true;
 }
 
-/* Convert the transport protocol value to a readable label for event messages. */
-static const char *
-proto_name(uint8_t proto)
-{
-    switch (proto) {
-    case IPPROTO_TCP:
-        return "TCP";
-    case IPPROTO_UDP:
-        return "UDP";
-    case IPPROTO_ICMP:
-        return "ICMP";
-    case IPPROTO_ICMPV6:
-        return "ICMPv6";
-    case IPPROTO_SCTP:
-        return "SCTP";
-    default:
-        return "OTHER";
-    }
-}
-
-/* Format a flow key as a source/destination tuple for stdout logging. */
-static void
-print_flow_label(const struct flow_key *key, char *buf, size_t len)
-{
-    char src_ip[INET6_ADDRSTRLEN];
-    char dst_ip[INET6_ADDRSTRLEN];
-
-    if (key->ip_version == 6) {
-        inet_ntop(AF_INET6, key->src_ip, src_ip, sizeof(src_ip));
-        inet_ntop(AF_INET6, key->dst_ip, dst_ip, sizeof(dst_ip));
-        snprintf(buf, len, "%s:%u->%s:%u/%s",
-                 src_ip, rte_be_to_cpu_16(key->src_port),
-                 dst_ip, rte_be_to_cpu_16(key->dst_port), proto_name(key->proto));
-        return;
-    }
-
-    inet_ntop(AF_INET, key->src_ip, src_ip, sizeof(src_ip));
-    inet_ntop(AF_INET, key->dst_ip, dst_ip, sizeof(dst_ip));
-    snprintf(buf, len, "%s:%u->%s:%u/%s",
-             src_ip, rte_be_to_cpu_16(key->src_port),
-             dst_ip, rte_be_to_cpu_16(key->dst_port), proto_name(key->proto));
-}
-
-/* Reset the QUIC-specific tracking state so stale connection IDs are not carried across flow records. */
-static void
-reset_quic_tracking(struct flow_features *flow)
-{
-    memset(flow->quic_src_id, 0, sizeof(flow->quic_src_id));
-    memset(flow->quic_dst_id, 0, sizeof(flow->quic_dst_id));
-    memset(flow->quic_pairs, 0, sizeof(flow->quic_pairs));
-    flow->is_quic = 0;
-    flow->quic_src_len = 0;
-    flow->quic_dst_len = 0;
-    flow->quic_pair_count = 0;
-}
-
-/* Initialize a new flow entry with the current packet tuple and timestamp. */
-static void
-init_flow_entry(struct flow_features *flow, const struct flow_key *key, uint64_t now_tsc)
-{
-    memset(flow, 0, sizeof(*flow));
-    flow->key = *key;
-    flow->last_tsc = now_tsc;
-    flow->last_seen_tsc = now_tsc;
-    flow->inference_state = 0;
-    flow->active = true;
-    reset_quic_tracking(flow);
-}
-
-/* Convert an IPv4 packet into the canonical 5-tuple used for flow tracking. */
-static void
-build_ipv4_key(struct flow_key *key,
-               const struct rte_ipv4_hdr *ip,
-               const struct rte_tcp_hdr *tcp,
-               const struct rte_udp_hdr *udp,
-               uint8_t proto)
-{
-    memset(key, 0, sizeof(*key));
-    key->ip_version = 4;
-    key->proto = proto;
-    memcpy(key->src_ip, &ip->src_addr, sizeof(ip->src_addr));
-    memcpy(key->dst_ip, &ip->dst_addr, sizeof(ip->dst_addr));
-
-    if (proto == IPPROTO_TCP) {
-        key->src_port = tcp->src_port;
-        key->dst_port = tcp->dst_port;
-    } else if (proto == IPPROTO_UDP) {
-        key->src_port = udp->src_port;
-        key->dst_port = udp->dst_port;
-    }
-}
-
-/* Convert an IPv6 packet into the canonical 5-tuple used for flow tracking. */
-static void
-build_ipv6_key(struct flow_key *key,
-               const struct rte_ipv6_hdr *ip6,
-               const struct rte_tcp_hdr *tcp,
-               const struct rte_udp_hdr *udp,
-               uint8_t proto)
-{
-    memset(key, 0, sizeof(*key));
-    key->ip_version = 6;
-    key->proto = proto;
-    memcpy(key->src_ip, &ip6->src_addr, sizeof(ip6->src_addr));
-    memcpy(key->dst_ip, &ip6->dst_addr, sizeof(ip6->dst_addr));
-
-    if (proto == IPPROTO_TCP) {
-        key->src_port = tcp->src_port;
-        key->dst_port = tcp->dst_port;
-    } else if (proto == IPPROTO_UDP) {
-        key->src_port = udp->src_port;
-        key->dst_port = udp->dst_port;
-    }
-}
-
-/* Track the QUIC source/destination ID pair and count packets per pair. */
-static void
-append_quic_pair(struct flow_features *flow,
-                 const uint8_t *src_id,
-                 uint8_t src_len,
-                 const uint8_t *dst_id,
-                 uint8_t dst_len)
-{
-    uint8_t i;
-    struct quic_conn_id_pair *pair;
-
-    if (src_len == 0 || dst_len == 0) {
-        return;
-    }
-
-    if (src_len > sizeof(flow->quic_src_id) || dst_len > sizeof(flow->quic_dst_id)) {
-        return;
-    }
-
-    for (i = 0; i < flow->quic_pair_count && i < 8; ++i) {
-        pair = &flow->quic_pairs[i];
-        if (pair->src_len == src_len && pair->dst_len == dst_len &&
-            memcmp(pair->src_id, src_id, src_len) == 0 &&
-            memcmp(pair->dst_id, dst_id, dst_len) == 0) {
-            pair->packet_count++;
-            memcpy(flow->quic_src_id, src_id, src_len);
-            memcpy(flow->quic_dst_id, dst_id, dst_len);
-            flow->quic_src_len = src_len;
-            flow->quic_dst_len = dst_len;
-            return;
-        }
-    }
-
-    if (flow->quic_pair_count >= 8) {
-        return;
-    }
-
-    pair = &flow->quic_pairs[flow->quic_pair_count++];
-    memset(pair, 0, sizeof(*pair));
-    memcpy(pair->src_id, src_id, src_len);
-    memcpy(pair->dst_id, dst_id, dst_len);
-    pair->src_len = src_len;
-    pair->dst_len = dst_len;
-    pair->packet_count = 1;
-    memcpy(flow->quic_src_id, src_id, src_len);
-    memcpy(flow->quic_dst_id, dst_id, dst_len);
-    flow->quic_src_len = src_len;
-    flow->quic_dst_len = dst_len;
-}
-
-/* Parse QUIC long-header connection IDs when they are present in a UDP payload. */
-static void
-extract_quic_ids(struct flow_features *flow, const uint8_t *payload, uint32_t payload_len)
-{
-    uint8_t dst_len;
-    uint8_t src_len;
-    uint32_t offset;
-
-    if (payload == NULL || payload_len < 7) {
-        return;
-    }
-
-    if ((payload[0] & 0xC0) != 0xC0) {
-        return;
-    }
-
-    flow->is_quic = 1;
-    dst_len = payload[5];
-    if (dst_len > sizeof(flow->quic_dst_id)) {
-        return;
-    }
-    if (payload_len < 6u + dst_len + 1u) {
-        return;
-    }
-
-    offset = 6u + dst_len;
-    src_len = payload[offset];
-    if (src_len > sizeof(flow->quic_src_id)) {
-        return;
-    }
-    if (payload_len < offset + 1u + src_len) {
-        return;
-    }
-
-    memcpy(flow->quic_dst_id, &payload[6], dst_len);
-    memcpy(flow->quic_src_id, &payload[offset + 1], src_len);
-    flow->quic_dst_len = dst_len;
-    flow->quic_src_len = src_len;
-    append_quic_pair(flow, flow->quic_src_id, src_len, flow->quic_dst_id, dst_len);
-}
-
+#if 0
 /* Safely append formatted output without letting pos exceed the size of the buffer. */
 static size_t
 append_formatted(char *buf, size_t buf_size, size_t pos, const char *fmt, ...)
@@ -551,7 +299,7 @@ close_flow(struct flow_features *flow, const char *reason)
 }
 
 /* Delete any flow whose last packet is older than 2 seconds and emit the idle event. */
-static void
+static void __attribute__((unused))
 garbage_collect_flows(uint64_t now_tsc)
 {
     uint64_t idle_limit = flow_idle_ticks();
@@ -575,138 +323,13 @@ garbage_collect_flows(uint64_t now_tsc)
     }
 }
 
+#endif
 /* Parse one packet, identify the 5-tuple, and update the flow state. */
 static void
 inspect_packet(struct rte_mbuf *mbuf, uint16_t port_id)
 {
-    const struct rte_ether_hdr *eth = rte_pktmbuf_mtod(mbuf, struct rte_ether_hdr *);
-    const uint8_t *packet = rte_pktmbuf_mtod(mbuf, const uint8_t *);
-    const uint8_t *payload = packet + sizeof(struct rte_ether_hdr);
-    uint64_t now_tsc = rte_rdtsc();
-    uint16_t ether_type = rte_be_to_cpu_16(eth->ether_type);
-    uint8_t tcp_flags = 0;
-    struct flow_key key;
-    struct flow_features *flow;
-    uint32_t packet_bytes = mbuf->pkt_len;
-    const struct rte_ipv4_hdr *ip = NULL;
-    const struct rte_ipv6_hdr *ip6 = NULL;
-    const struct rte_tcp_hdr *tcp = NULL;
-    const struct rte_udp_hdr *udp = NULL;
-    uint8_t proto = 0;
-    const uint8_t *l4 = NULL;
-    uint32_t l4_offset = 0;
-    uint32_t payload_len = 0;
-    uint32_t ip_hlen = 0;
-    uint8_t raw_tcp_flags = 0;
-
     (void)port_id;
-
-    if (ether_type == RTE_ETHER_TYPE_IPV4) {
-        if (packet_bytes < sizeof(struct rte_ether_hdr) + sizeof(struct rte_ipv4_hdr)) {
-            return;
-        }
-
-        ip = (const struct rte_ipv4_hdr *)payload;
-        ip_hlen = (ip->version_ihl & 0x0f) * 4;
-        if (ip_hlen < sizeof(struct rte_ipv4_hdr) || packet_bytes < sizeof(struct rte_ether_hdr) + ip_hlen) {
-            return;
-        }
-
-        l4 = (const uint8_t *)ip + ip_hlen;
-        proto = ip->next_proto_id;
-        payload_len = packet_bytes - sizeof(struct rte_ether_hdr) - ip_hlen;
-
-        if (proto == IPPROTO_TCP) {
-            if (payload_len < sizeof(struct rte_tcp_hdr)) {
-                return;
-            }
-            tcp = (const struct rte_tcp_hdr *)l4;
-            raw_tcp_flags = tcp->tcp_flags;
-            tcp_flags = raw_tcp_flags;
-            l4_offset = ((uint32_t)tcp->data_off >> 4) * 4;
-            if (l4_offset < sizeof(struct rte_tcp_hdr) || payload_len < l4_offset) {
-                return;
-            }
-            payload_len = packet_bytes - sizeof(struct rte_ether_hdr) - ip_hlen - l4_offset;
-            build_ipv4_key(&key, ip, tcp, NULL, proto);
-        } else if (proto == IPPROTO_UDP) {
-            if (payload_len < sizeof(struct rte_udp_hdr)) {
-                return;
-            }
-            udp = (const struct rte_udp_hdr *)l4;
-            l4_offset = sizeof(struct rte_udp_hdr);
-            payload_len = packet_bytes - sizeof(struct rte_ether_hdr) - ip_hlen - l4_offset;
-            build_ipv4_key(&key, ip, NULL, udp, proto);
-        } else {
-            build_ipv4_key(&key, ip, NULL, NULL, proto);
-        }
-    } else if (ether_type == RTE_ETHER_TYPE_IPV6) {
-        if (packet_bytes < sizeof(struct rte_ether_hdr) + sizeof(struct rte_ipv6_hdr)) {
-            return;
-        }
-
-        ip6 = (const struct rte_ipv6_hdr *)payload;
-        l4 = (const uint8_t *)ip6 + sizeof(struct rte_ipv6_hdr);
-        proto = ip6->proto;
-        payload_len = packet_bytes - sizeof(struct rte_ether_hdr) - sizeof(struct rte_ipv6_hdr);
-
-        if (proto == IPPROTO_TCP) {
-            if (payload_len < sizeof(struct rte_tcp_hdr)) {
-                return;
-            }
-            tcp = (const struct rte_tcp_hdr *)l4;
-            raw_tcp_flags = tcp->tcp_flags;
-            tcp_flags = raw_tcp_flags;
-            l4_offset = ((uint32_t)tcp->data_off >> 4) * 4;
-            if (l4_offset < sizeof(struct rte_tcp_hdr) || payload_len < l4_offset) {
-                return;
-            }
-            payload_len = packet_bytes - sizeof(struct rte_ether_hdr) - sizeof(struct rte_ipv6_hdr) - l4_offset;
-            build_ipv6_key(&key, ip6, tcp, NULL, proto);
-        } else if (proto == IPPROTO_UDP) {
-            if (payload_len < sizeof(struct rte_udp_hdr)) {
-                return;
-            }
-            udp = (const struct rte_udp_hdr *)l4;
-            l4_offset = sizeof(struct rte_udp_hdr);
-            payload_len = packet_bytes - sizeof(struct rte_ether_hdr) - sizeof(struct rte_ipv6_hdr) - l4_offset;
-            build_ipv6_key(&key, ip6, NULL, udp, proto);
-        } else {
-            build_ipv6_key(&key, ip6, NULL, NULL, proto);
-        }
-    } else {
-        return;
-    }
-
-    /* Use the DPDK hash to locate flow metadata by the 5-tuple key. */
-    flow = lookup_or_create_flow(&key);
-    if (flow == NULL) {
-        printf("[flow] flow table full; dropping %s\n", proto_name(proto));
-        return;
-    }
-
-    if (!flow->active) {
-        init_flow_entry(flow, &key, now_tsc);
-    }
-
-    if (proto == IPPROTO_UDP) {
-        extract_quic_ids(flow, l4 + (l4_offset > 0 ? l4_offset : 0), payload_len);
-    }
-
-    if (proto == IPPROTO_TCP && (tcp_flags & (RTE_TCP_FIN_FLAG | RTE_TCP_RST_FLAG))) {
-        const uint8_t *data_ptr = l4 + l4_offset;
-        update_flow(flow, data_ptr, payload_len, now_tsc, tcp_flags, packet_bytes);
-        close_flow(flow, "TCP FIN/RST received");
-        return;
-    }
-
-    if (l4 != NULL && payload_len > 0) {
-        const uint8_t *data_ptr = l4 + l4_offset;
-        update_flow(flow, data_ptr, payload_len, now_tsc, tcp_flags, packet_bytes);
-    } else {
-        update_flow(flow, NULL, 0, now_tsc, tcp_flags, packet_bytes);
-    }
-
+    m1_process_packet(m1_ctx, mbuf, rte_rdtsc());
 }
 
 static int
@@ -765,7 +388,7 @@ forward_packets(void)
     while (!force_quit) {
         now_tsc = rte_rdtsc();
         if (last_gc_tsc == 0 || (now_tsc - last_gc_tsc) >= FLOW_GC_INTERVAL_TICKS * rte_get_tsc_hz()) {
-            garbage_collect_flows(now_tsc);
+            m1_periodic_flush(m1_ctx, now_tsc);
             last_gc_tsc = now_tsc;
         }
 
@@ -794,6 +417,9 @@ main(int argc, char **argv)
 {
     struct rte_mempool *mp;
     uint16_t port_id;
+    m1_config_t m1_cfg;
+    m1_export_stats_t export_stats;
+    int eal_argc;
     int ret;
 
     signal(SIGINT, sigint_handler);
@@ -803,6 +429,18 @@ main(int argc, char **argv)
     if (ret < 0) {
         rte_exit(EXIT_FAILURE, "Error with EAL initialization\n");
     }
+    eal_argc = ret;
+    m1_config_defaults(&m1_cfg);
+    argc -= eal_argc;
+    argv += eal_argc;
+    ret = m1_config_parse_app_args(&m1_cfg, argc, argv);
+    if (ret > 0)
+        return 0;
+    if (ret < 0)
+        rte_exit(EXIT_FAILURE, "Invalid Mode 1 command-line options; use --m1-help\n");
+    m1_ctx = m1_init(&m1_cfg);
+    if (m1_ctx == NULL)
+        rte_exit(EXIT_FAILURE, "Mode 1 pipeline initialization failed\n");
 
     mp = rte_pktmbuf_pool_create("FLOW_FEATURE_POOL",
                                  MBUF_COUNT,
@@ -818,11 +456,6 @@ main(int argc, char **argv)
         rte_exit(EXIT_FAILURE, "Not enough Ethernet ports, need at least %d\n", APP_PORT_COUNT);
     }
 
-    ret = create_flow_hash();
-    if (ret < 0) {
-        rte_exit(EXIT_FAILURE, "Flow hash creation failed\n");
-    }
-
     for (port_id = 0; port_id < APP_PORT_COUNT; ++port_id) {
         ret = init_port(port_id, mp);
         if (ret != 0) {
@@ -830,10 +463,21 @@ main(int argc, char **argv)
         }
     }
 
-    printf("flow_feature_extractor running. Tracking flows and reporting events at 20 packets, 2s idle expiry, and FIN closure.\n");
+    printf("flow_feature_extractor running: Mode 1 modules=0x%08x, CSV directory=%s\n",
+           m1_cfg.enabled_modules, m1_cfg.export_dir);
     forward_packets();
+    for (port_id = 0; port_id < APP_PORT_COUNT; ++port_id)
+        (void)rte_eth_dev_stop(port_id);
+    m1_get_export_stats(m1_ctx, &export_stats);
+    m1_destroy(m1_ctx);
+    printf("Mode 1 export: enqueued=%llu written=%llu ring_drops=%llu pool_drops=%llu\n",
+           (unsigned long long)export_stats.enqueued,
+           (unsigned long long)export_stats.written,
+           (unsigned long long)export_stats.dropped_ring_full,
+           (unsigned long long)export_stats.dropped_pool_empty);
+    m1_ctx = NULL;
     cleanup_vhost_sockets();
-    rte_hash_free(flow_hash);
+    (void)rte_eal_cleanup();
 
     return 0;
 }
