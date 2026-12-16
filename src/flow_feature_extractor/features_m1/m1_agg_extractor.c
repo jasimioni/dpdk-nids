@@ -441,16 +441,20 @@ m1_agg_flow_closed(m1_agg_state_t *state, const m1_flow_features_t *flow,
 {
     uint32_t w;
     m1_agg_key_t keys[2];
+    uint32_t key_count = 1;
     uint32_t k;
     if (unlikely(state == NULL || flow == NULL ||
                  !(state->cfg->enabled_modules & M1_MOD_AGG_NOCID)))
         return;
     m1_init_key(&keys[0], M1_AGG_SCOPE_SRC, flow->client_ip_version,
                 flow->client_ip, NULL);
-    m1_init_key(&keys[1], M1_AGG_SCOPE_DST, flow->client_ip_version,
-                NULL, flow->server_ip);
+    if (flow->server_ip_version == 4 || flow->server_ip_version == 6) {
+        m1_init_key(&keys[1], M1_AGG_SCOPE_DST, flow->server_ip_version,
+                    NULL, flow->server_ip);
+        key_count = 2;
+    }
     for (w = 0; w < M1_WINDOW_COUNT; ++w) {
-        for (k = 0; k < 2; ++k) {
+        for (k = 0; k < key_count; ++k) {
             m1_agg_entry_t *entry =
                 m1_find_slot(&state->windows[w], &keys[k], true);
             if (entry == NULL)

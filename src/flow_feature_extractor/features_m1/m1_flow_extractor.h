@@ -20,6 +20,7 @@ typedef struct m1_flow_features {
     uint8_t client_ip[16];
     uint8_t server_ip[16];
     uint8_t client_ip_version;
+    uint8_t server_ip_version;
     uint64_t flow_duration_us;
     uint64_t pkts_c2s;
     uint64_t pkts_s2c;

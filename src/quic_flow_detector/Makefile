@@ -1,6 +1,6 @@
 CC ?= gcc
-APP := flow_feature_extractor
-SRCS := flow_feature_extractor.c
+APP := quic_flow_detector
+SRCS := quic_flow_detector.c
 
 PKG_CONFIG ?= pkg-config
 DPDK_CFLAGS := $(shell $(PKG_CONFIG) --cflags libdpdk 2>/dev/null)

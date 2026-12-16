@@ -56,6 +56,7 @@ typedef struct m1_flow_entry {
     uint8_t client_ip[16];
     uint8_t server_ip[16];
     uint8_t client_ip_len;
+    uint8_t server_ip_len;
     uint8_t src_ips[M1_DISTINCT_IP_CAP][16];
     uint8_t src_ip_count;
     uint8_t ttl_min_c2s;
@@ -226,7 +227,6 @@ m1_init_entry(m1_flow_state_t *state, m1_flow_entry_t *entry,
               const m1_packet_view_t *view, uint8_t direction, uint64_t now_tsc)
 {
     const uint8_t *client = direction == M1_DIR_S2C ? view->dst_ip : view->src_ip;
-    const uint8_t *server = direction == M1_DIR_S2C ? view->src_ip : view->dst_ip;
     memset(entry, 0, sizeof(*entry));
     entry->active = true;
     entry->id = ++state->next_flow_id;
@@ -234,7 +234,6 @@ m1_init_entry(m1_flow_state_t *state, m1_flow_entry_t *entry,
     entry->last_seen_tsc = now_tsc;
     entry->last_snapshot_tsc = now_tsc;
     memcpy(entry->client_ip, client, 16);
-    memcpy(entry->server_ip, server, 16);
     entry->client_ip_len = view->ip_version == 6 ? 16 : 4;
     entry->ttl_min_c2s = entry->ttl_max_c2s = view->ip_ttl;
     entry->ttl_min_s2c = entry->ttl_max_s2c = view->ip_ttl;
@@ -270,6 +269,8 @@ m1_emit_flow(m1_flow_state_t *state, m1_flow_entry_t *entry,
     memcpy(out.client_ip, entry->client_ip, 16);
     memcpy(out.server_ip, entry->server_ip, 16);
     out.client_ip_version = entry->client_ip_len == 16 ? 6 : 4;
+    out.server_ip_version = entry->server_ip_len == 16 ? 6 :
+                            (entry->server_ip_len == 4 ? 4 : 0);
     out.flow_duration_us = duration_us;
     out.pkts_c2s = entry->packets_c2s;
     out.pkts_s2c = entry->packets_s2c;
@@ -467,6 +468,11 @@ m1_flow_process(m1_flow_state_t *state, const m1_packet_view_t *view,
         if (entry->first_initial_tsc == 0)
             entry->first_initial_tsc = now_tsc;
         entry->token_present |= view->quic.token_len != 0;
+        if (direction == M1_DIR_C2S && view->quic.is_valid_quic &&
+            entry->server_ip_len == 0) {
+            memcpy(entry->server_ip, view->dst_ip, 16);
+            entry->server_ip_len = view->ip_version == 6 ? 16 : 4;
+        }
         if (direction == M1_DIR_S2C && view->quic.scid_len != 0) {
             uint64_t h = m1_payload_hash64(view->quic.scid, view->quic.scid_len);
             if (entry->initial_scid_hash == 0)

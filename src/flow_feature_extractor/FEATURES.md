@@ -351,9 +351,15 @@ A monotonically increasing process-local identifier assigned to the active flow 
 
 Stable client endpoint IP selected when the flow is created. If capture begins with a C2S packet, it is that packet's source; if capture begins with an S2C packet, it is that packet's destination.
 
+### `server_ip`
+
+Server endpoint IP learned from the destination address of a valid client-to-server QUIC Initial packet. The value is retained for the lifetime of the flow after the first matching Initial is observed, including when capture began with a server response or another QUIC packet type.
+
+If no valid C2S Initial is associated with the flow, the server endpoint could not be established and `server_ip` is exported as an empty CSV field (null). The extractor does not infer the flow's `server_ip` from arbitrary non-Initial QUIC packets merely because an address is present as their destination.
+
 ### `client_ip_version`
 
-IP version of the client/server flow endpoints (`4` or `6`).
+IP version of the client endpoint (`4` or `6`). The server address uses the same ordinary dotted-IPv4 or IPv6 text representation; when an Initial spanning a different IP version is observed, the exporter formats `server_ip` according to that Initial's IP version.
 
 ### `flow_duration_us`
 

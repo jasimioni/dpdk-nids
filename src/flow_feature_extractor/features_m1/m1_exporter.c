@@ -20,7 +20,7 @@ const char m1_pkt_csv_header[] =
     "timestamp_ns,src_ip,dst_ip,src_port,dst_port,ip_version,ip_proto,ip_ttl,udp_len,direction,is_valid_quic,is_gquic,header_form,fixed_bit,spin_bit,quic_version,pkt_type,dcid_len,scid_len,token_len,coalesced_pkt_count,trailing_bytes_after_length,initial_under_1200,invalid_cid_len,malformed_varint,truncated_header,non_quic_on_udp443,nested_ip_tcp_udp_sig,header_entropy,payload_hash64,has_sni,has_psk_ext,has_post_hs_auth,has_fallback_scsv,missing_mandatory_tp,forbidden_frame_in_initial,crypto_offset_overlap,has_app_close_0x1d";
 
 const char m1_flow_csv_header[] =
-    "emitted_ns,flow_id,client_ip,client_ip_version,flow_duration_us,pkts_c2s,pkts_s2c,bytes_c2s,bytes_s2c,bytes_pre_hs_c2s,bytes_pre_hs_s2c,amplification_ratio_pre_hs,pkts_ratio_s2c_c2s,cnt_initial,cnt_0rtt,cnt_handshake,cnt_1rtt,cnt_retry,cnt_vn,cnt_coalesced_total,cnt_malformed,pkt_len_mean_c2s,pkt_len_var_c2s,pkt_len_min_c2s,pkt_len_max_c2s,pkt_len_mean_s2c,pkt_len_var_s2c,pkt_len_min_s2c,pkt_len_max_s2c,iat_mean_us_c2s,iat_var_us_c2s,iat_min_us_c2s,iat_max_us_c2s,iat_mean_us_s2c,iat_var_us_s2c,iat_min_us_s2c,iat_max_us_s2c,initial_to_srv_resp_us,handshake_completed,dropped_shortly_after_hs,ip_migration_count,distinct_src_ips,distinct_src_ip_values,ttl_min_c2s,ttl_max_c2s,ttl_min_s2c,ttl_max_s2c,ttl_divergence_count,conflicting_initial_resp_count,dup_0rtt_payload_count,token_present,spin_bit_transitions,table_full_drops,close_reason";
+    "emitted_ns,flow_id,client_ip,server_ip,client_ip_version,flow_duration_us,pkts_c2s,pkts_s2c,bytes_c2s,bytes_s2c,bytes_pre_hs_c2s,bytes_pre_hs_s2c,amplification_ratio_pre_hs,pkts_ratio_s2c_c2s,cnt_initial,cnt_0rtt,cnt_handshake,cnt_1rtt,cnt_retry,cnt_vn,cnt_coalesced_total,cnt_malformed,pkt_len_mean_c2s,pkt_len_var_c2s,pkt_len_min_c2s,pkt_len_max_c2s,pkt_len_mean_s2c,pkt_len_var_s2c,pkt_len_min_s2c,pkt_len_max_s2c,iat_mean_us_c2s,iat_var_us_c2s,iat_min_us_c2s,iat_max_us_c2s,iat_mean_us_s2c,iat_var_us_s2c,iat_min_us_s2c,iat_max_us_s2c,initial_to_srv_resp_us,handshake_completed,dropped_shortly_after_hs,ip_migration_count,distinct_src_ips,distinct_src_ip_values,ttl_min_c2s,ttl_max_c2s,ttl_min_s2c,ttl_max_s2c,ttl_divergence_count,conflicting_initial_resp_count,dup_0rtt_payload_count,token_present,spin_bit_transitions,table_full_drops,close_reason";
 
 const char m1_agg_csv_header[] =
     "window_start_ns,window_end_ns,window_sec,scope,ip_version,src_ip,dst_ip,packets,distinct_dst_ports_udp,distinct_dst_ports_tcp,distinct_dst_ips,udp_unreplied_ratio,non_quic_udp443_pps,initial_pps,total_udp443_pps,initial_under_1200_pps,distinct_src_ips_count,distinct_dcids_count,ratio_hs_to_initial,ratio_1rtt_to_initial,retry_pps,avg_amplification_ratio_pre_hs,concurrent_0rtt_dcids,ratio_0rtt_to_total,parallel_short_hs_drops_30s,wave_burst_count_60s,new_initial_rate_per_src,dcid_reuse_across_flows_count,distinct_scids_received_per_src,ratio_sessions_without_1rtt,short_aborted_hs_burst_count,quic_fail_to_tcp443_count,udp_to_unexpected_tcp_resp_count,concurrent_tcp_syn_pps,concurrent_icmp_pps,dual_role_same_host_flows,avg_server_resp_latency_us";
@@ -66,6 +66,17 @@ m1_ip(const uint8_t bytes[16], uint8_t version, char out[INET6_ADDRSTRLEN])
     return out;
 }
 
+static const char *
+m1_optional_ip(const uint8_t bytes[16], uint8_t version,
+                char out[INET6_ADDRSTRLEN])
+{
+    if (version != 4 && version != 6) {
+        out[0] = '\0';
+        return out;
+    }
+    return m1_ip(bytes, version, out);
+}
+
 static void
 m1_write_pkt(FILE *file, const m1_pkt_features_t *f)
 {
@@ -94,6 +105,7 @@ static void
 m1_write_flow(FILE *file, const m1_flow_features_t *f)
 {
     char client[INET6_ADDRSTRLEN];
+    char server[INET6_ADDRSTRLEN];
     char ips[512];
     char one[INET6_ADDRSTRLEN];
     size_t pos = 0;
@@ -107,9 +119,11 @@ m1_write_flow(FILE *file, const m1_flow_features_t *f)
         pos += (size_t)n;
     }
     fprintf(file,
-        "%llu,%llu,%s,%u,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%.8f,%.8f,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f,%llu,%u,%u,%llu,%u,\"%s\",%u,%u,%u,%u,%llu,%llu,%llu,%u,%llu,%llu,%llu\n",
+        "%llu,%llu,%s,%s,%u,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%.8f,%.8f,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%llu,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f,%.8f,%llu,%u,%u,%llu,%u,\"%s\",%u,%u,%u,%u,%llu,%llu,%llu,%u,%llu,%llu,%llu\n",
         (unsigned long long)f->emitted_ns, (unsigned long long)f->flow_id,
-        m1_ip(f->client_ip, f->client_ip_version, client), f->client_ip_version,
+        m1_ip(f->client_ip, f->client_ip_version, client),
+        m1_optional_ip(f->server_ip, f->server_ip_version, server),
+        f->client_ip_version,
         (unsigned long long)f->flow_duration_us,
         (unsigned long long)f->pkts_c2s, (unsigned long long)f->pkts_s2c,
         (unsigned long long)f->bytes_c2s, (unsigned long long)f->bytes_s2c,

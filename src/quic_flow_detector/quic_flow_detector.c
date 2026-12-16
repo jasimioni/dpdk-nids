@@ -103,7 +103,7 @@ static int
 create_flow_hash(void)
 {
     struct rte_hash_parameters params = {
-        .name = "flow_feature_extractor_hash",
+        .name = "quic_flow_detector_hash",
         .entries = MAX_FLOWS,
         .key_len = sizeof(struct flow_key),
         .hash_func = rte_hash_crc,
@@ -830,7 +830,7 @@ main(int argc, char **argv)
         }
     }
 
-    printf("flow_feature_extractor running. Tracking flows and reporting events at 20 packets, 2s idle expiry, and FIN closure.\n");
+    printf("quic_flow_detector running. Tracking flows and reporting events at 20 packets, 2s idle expiry, and FIN closure.\n");
     forward_packets();
     cleanup_vhost_sockets();
     rte_hash_free(flow_hash);

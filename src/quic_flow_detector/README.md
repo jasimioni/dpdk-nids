@@ -1,4 +1,4 @@
-# flow_feature_extractor
+# quic_flow_detector
 
 This app mirrors the small vhost-bridge pattern from the repo, but it adds lightweight flow tracking and feature extraction. Each connection is identified by the standard 5-tuple (source IP, source port, destination IP, destination port, and protocol), and the app records the first 20 bytes of payload for each flow. It also prints events when a flow reaches 20 packets, when the flow is idle for more than 2 seconds, and when a connection is closed with TCP FIN or RST.
 
@@ -18,7 +18,7 @@ This app mirrors the small vhost-bridge pattern from the repo, but it adds light
 Make sure the DPDK development package is installed and available in your environment before building this app.
 
 ```bash
-cd /home/ubuntu/dpdk-nids/src/flow_feature_extractor
+cd /home/ubuntu/dpdk-nids/src/quic_flow_detector
 make
 ```
 
@@ -40,7 +40,7 @@ make clean && make
 This app is meant to run with two vhost-user ports, similar to the existing bridge example:
 
 ```bash
-sudo ./flow_feature_extractor -l 4-5 --file-prefix=flowfx --no-pci \
+sudo ./quic_flow_detector -l 4-5 --file-prefix=flowfx --no-pci \
   --vdev 'net_virtio_user0,path=/tmp/vhost-user1,server=1' \
   --vdev 'net_virtio_user1,path=/tmp/vhost-user2,server=1' --
 ```
@@ -50,7 +50,7 @@ The app will forward packets between the two ports while printing flow events to
 ## Example output
 
 ```text
-flow_feature_extractor running. Tracking flows and reporting events at 20 packets, 2s idle expiry, and FIN closure.
+quic_flow_detector running. Tracking flows and reporting events at 20 packets, 2s idle expiry, and FIN closure.
 [flow] 10.0.0.10:12345->10.0.0.20:80/TCP reached 20 packets
 [flow] 10.0.0.10:12345->10.0.0.20:80/TCP closed: TCP FIN/RST received
 [flow] 10.0.0.10:12345->10.0.0.20:80/TCP idle for >2s; garbage collecting
